@@ -15,7 +15,7 @@ import {
   ExternalLink,
   Search,
 } from 'lucide-react';
-import { api, fmtPrice, fmtShortPrice } from '../api';
+import { api, fmtPrice, fmtShortPrice, pharmacySearchLinks } from '../api';
 import type { Pharmacy, Drug, Sighting } from '../types';
 
 type RankMode = 'cheapest' | 'closest' | 'balanced';
@@ -97,6 +97,10 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
   const [drugSuggestions, setDrugSuggestions] = useState<Drug[]>([]);
   const [chosenDrug, setChosenDrug] = useState<Drug | null>(initialDrug);
 
+  const [reportDrugQuery, setReportDrugQuery] = useState(initialDrug?.name || '');
+  const [reportDrugSuggestions, setReportDrugSuggestions] = useState<Drug[]>([]);
+  const [reportChosenDrug, setReportChosenDrug] = useState<Drug | null>(initialDrug);
+
   const [status, setStatus] = useState<'in_stock' | 'out_of_stock' | 'overcharged'>('in_stock');
   const [reportedPrice, setReportedPrice] = useState('');
   const [note, setNote] = useState('');
@@ -121,6 +125,8 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
     if (initialDrug) {
       setChosenDrug(initialDrug);
       setDrugQuery(initialDrug.name);
+      setReportChosenDrug(initialDrug);
+      setReportDrugQuery(initialDrug.name);
     }
   }, [initialDrug]);
 
@@ -130,10 +136,23 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
       return;
     }
     const t = setTimeout(() => {
-      api.searchDrugs({ q: drugQuery, limit: 6 }).then((res) => setDrugSuggestions(res.items));
+      api.searchDrugs({ q: drugQuery, grouped: false, limit: 8 }).then((res) => setDrugSuggestions(res.items));
     }, 180);
     return () => clearTimeout(t);
   }, [drugQuery, chosenDrug]);
+
+  useEffect(() => {
+    if (!reportDrugQuery.trim() || (reportChosenDrug && reportDrugQuery === reportChosenDrug.name)) {
+      setReportDrugSuggestions([]);
+      return;
+    }
+    const t = setTimeout(() => {
+      api
+        .searchDrugs({ q: reportDrugQuery, grouped: false, limit: 8 })
+        .then((res) => setReportDrugSuggestions(res.items));
+    }, 180);
+    return () => clearTimeout(t);
+  }, [reportDrugQuery, reportChosenDrug]);
 
   function requestGpsLocation() {
     if (!navigator.geolocation) {
@@ -392,8 +411,8 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
     try {
       await api.postSighting({
         pharmacyId: selectedPharm.id,
-        drugId: chosenDrug?.id,
-        drugName: chosenDrug?.name || drugQuery,
+        drugId: reportChosenDrug?.id,
+        drugName: reportChosenDrug?.name || reportDrugQuery,
         status,
         reportedPrice: reportedPrice || undefined,
         currency: 'EUR',
@@ -648,6 +667,15 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
                   : `баланс ${topPick.score}/100`}
                 )
               </span>
+              {topPick.priceSource === 'reported' ? (
+                <span className="rounded-full bg-white border border-emerald-300 text-emerald-800 text-xs font-semibold px-2.5 py-0.5">
+                  Потвърдено от потребител
+                </span>
+              ) : (
+                <span className="rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold px-2.5 py-0.5">
+                  Непотвърдена наличност
+                </span>
+              )}
               {topPick.pharmacy.is_247 && (
                 <span className="rounded-full bg-sky-100 text-sky-800 text-xs font-semibold px-2 py-0.5">
                   Денонощна 24/7
@@ -661,14 +689,18 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
               {fmtDistance(topPick.distanceKm)} ({fmtWalkTime(topPick.distanceKm)})
               {topPick.effectivePriceEur != null && (
                 <>
-                  {' '}· {fmtPrice(topPick.effectivePriceEur, showBgn)}{' '}
-                  <span className="font-sans text-slate-500">
-                    ({topPick.priceSource === 'reported' ? 'реална цена от сигнал' : 'таван НЗОК'})
-                  </span>
+                  {' '}·{' '}
+                  {topPick.priceSource === 'reported' ? (
+                    <strong className="text-emerald-800">
+                      Потвърдена цена: {fmtPrice(topPick.effectivePriceEur, showBgn)}
+                    </strong>
+                  ) : (
+                    <span>
+                      Таван по закон: ≤ {fmtPrice(topPick.effectivePriceEur, showBgn)}{' '}
+                      <span className="font-sans text-slate-500">(няма подадена конкретна цена)</span>
+                    </span>
+                  )}
                 </>
-              )}
-              {rankMode === 'balanced' && topPick.totalWithTravelEur != null && (
-                <> · с пътя ≈ {fmtShortPrice(topPick.totalWithTravelEur)}</>
               )}
             </p>
           </div>
@@ -694,6 +726,33 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
           </div>
         </section>
       )}
+
+      {/* Honest Data Transparency Notice (Why pharmacies without sightings show statutory ceiling instead of fake prices) */}
+      <section className="rounded-2xl bg-sky-50/80 border border-sky-200/80 p-4 text-xs sm:text-sm text-sky-950 space-y-2">
+        <p className="leading-relaxed">
+          <strong>Важно за цените и наличностите:</strong> В България аптеките нямат публично API с актуални цени и
+          наличности, а държавната система СЕСПА е затворена за граждани. За аптеки без граждански сигнал показваме{' '}
+          <strong>„Непотвърдена наличност“</strong> и <strong>законовия ценови таван (≤ максимум)</strong> — реалната
+          цена в аптеката може да е по-ниска. Когато потребител подаде реална цена, тя се маркира като{' '}
+          <strong className="text-emerald-800">„Потвърдена“</strong> и излиза най-отгоре.
+        </p>
+        {(chosenDrug || drugQuery.trim().length >= 2) && (
+          <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+            <span className="font-semibold text-sky-900">Провери онлайн наличност за „{chosenDrug?.name || drugQuery.trim()}“:</span>
+            {pharmacySearchLinks(chosenDrug?.name || drugQuery.trim()).map((link) => (
+              <a
+                key={link.label}
+                href={link.url}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg bg-white hover:bg-sky-100 text-sky-900 border border-sky-200 px-2.5 py-1 font-semibold inline-flex items-center gap-1 transition"
+              >
+                {link.label} <ExternalLink className="w-3 h-3" />
+              </a>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* Subtle Map Legend */}
       <div className="flex flex-wrap gap-4 text-xs text-slate-600">
@@ -787,12 +846,21 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
                       </div>
                       {item.effectivePriceEur != null && (
                         <div className="border-l border-slate-200 pl-3">
-                          <div className="text-xs font-semibold text-slate-900">
-                            {fmtShortPrice(item.effectivePriceEur)}
-                          </div>
-                          <div className="text-[10px] text-slate-400">
-                            {item.priceSource === 'reported' ? 'от сигнал' : 'таван НЗОК'}
-                          </div>
+                          {item.priceSource === 'reported' ? (
+                            <>
+                              <div className="text-xs font-bold text-emerald-700">
+                                {fmtShortPrice(item.effectivePriceEur)}
+                              </div>
+                              <div className="text-[10px] text-emerald-600 font-semibold">потвърдена</div>
+                            </>
+                          ) : (
+                            <>
+                              <div className="text-xs font-medium text-slate-500">
+                                ≤ {fmtShortPrice(item.effectivePriceEur)}
+                              </div>
+                              <div className="text-[10px] text-slate-400">непотвърдена</div>
+                            </>
+                          )}
                         </div>
                       )}
                       {rankMode === 'balanced' && (
@@ -859,17 +927,44 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
                   <Plus className="w-4 h-4 text-teal-600" /> Сподели реална цена или наличност тук
                 </p>
 
-                <input
-                  type="text"
-                  required
-                  value={drugQuery}
-                  onChange={(e) => {
-                    setDrugQuery(e.target.value);
-                    if (chosenDrug && e.target.value !== chosenDrug.name) setChosenDrug(null);
-                  }}
-                  placeholder="Лекарство (напр. Prolia, Salofalk, Bioprazol)..."
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
-                />
+                <div className="relative">
+                  <input
+                    type="text"
+                    required
+                    value={reportDrugQuery}
+                    onChange={(e) => {
+                      setReportDrugQuery(e.target.value);
+                      if (reportChosenDrug && e.target.value !== reportChosenDrug.name) {
+                        setReportChosenDrug(null);
+                      }
+                    }}
+                    placeholder="Лекарство (напр. Парацетамол, Prolia, Bioprazol)..."
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-teal-600 focus:outline-none"
+                  />
+                  {reportDrugSuggestions.length > 0 && (
+                    <div className="absolute z-30 left-0 right-0 mt-1 rounded-xl bg-white text-slate-900 border border-slate-200 max-h-48 overflow-y-auto shadow-lg divide-y divide-slate-100">
+                      {reportDrugSuggestions.map((d) => (
+                        <button
+                          key={d.id}
+                          type="button"
+                          onClick={() => {
+                            setReportChosenDrug(d);
+                            setReportDrugQuery(d.name);
+                            setReportDrugSuggestions([]);
+                          }}
+                          className="w-full text-left px-3 py-2 text-xs hover:bg-teal-50 flex justify-between gap-2 cursor-pointer"
+                        >
+                          <span>
+                            <strong>{d.name}</strong> ({d.strength})
+                          </span>
+                          <span className="font-mono-num font-semibold text-slate-700">
+                            {fmtShortPrice(d.ceiling_price)}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
                 <div className="grid grid-cols-3 gap-2">
                   <button

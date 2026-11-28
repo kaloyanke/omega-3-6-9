@@ -3,10 +3,10 @@
 
 @layer base {
   :root {
-    --surface-page: #f7f9fa;
+    --surface-page: #eef2f6;
     --surface-card: #ffffff;
     --surface-subtle: #f1f5f9;
-    --border-soft: #e2e8f0;
+    --border-soft: #d9e2ec;
     --text-primary: #0f172a;
     --text-secondary: #475569;
     --accent-primary: #0f766e;

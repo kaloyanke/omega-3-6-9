@@ -55,7 +55,7 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F9FA] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#EEF2F6] text-slate-900">
       {/* Calm, Sticky Translucent Header */}
       <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/90">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">

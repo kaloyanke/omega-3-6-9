@@ -52,6 +52,7 @@ export function CheckerComplaintTab({
       setSelectedDrug(initialDrug);
       setSearchQ(initialDrug.name);
       setComplaintType(initialMode);
+      if (initialDrug.is_otc) setWithNhif(false);
     }
   }, [initialDrug, initialMode]);
 
@@ -61,7 +62,7 @@ export function CheckerComplaintTab({
       return;
     }
     const t = setTimeout(() => {
-      api.searchDrugs({ q: searchQ, limit: 8 }).then((res) => setSuggestions(res.items));
+      api.searchDrugs({ q: searchQ, grouped: false, limit: 10 }).then((res) => setSuggestions(res.items));
     }, 180);
     return () => clearTimeout(t);
   }, [searchQ, selectedDrug]);
@@ -142,7 +143,7 @@ export function CheckerComplaintTab({
                 setSelectedDrug(null);
               }
             }}
-            placeholder="Напиши име на лекарство (напр. Bioprazol, Eliquis, Prolia, Concor)..."
+            placeholder="Напиши име на лекарство (напр. Парацетамол, Аналгин, Нурофен, Bioprazol, Eliquis)..."
             className="w-full rounded-2xl bg-slate-50 focus:bg-white text-slate-900 font-medium pl-11 pr-4 py-3.5 border border-slate-300 focus:border-teal-600 focus:ring-4 focus:ring-teal-500/15 focus:outline-none transition"
           />
           {suggestions.length > 0 && (
@@ -156,17 +157,24 @@ export function CheckerComplaintTab({
                     setSearchQ(s.name);
                     setSuggestions([]);
                     setCheckResult(null);
+                    if (s.is_otc) setWithNhif(false);
                   }}
                   className="w-full text-left px-4 py-3 hover:bg-teal-50/70 flex justify-between gap-2 text-sm cursor-pointer transition"
                 >
                   <div>
                     <strong className="text-slate-900">{s.name}</strong>{' '}
                     <span className="text-slate-500">({s.strength}, {s.pack_text})</span>
-                    <div className="text-xs text-slate-400">INN: {s.inn}</div>
+                    <div className="text-xs text-slate-400">
+                      INN: {s.inn} {s.is_otc ? '· Без рецепта' : '· По НЗОК'}
+                    </div>
                   </div>
                   <div className="font-mono-num text-right shrink-0 text-xs">
                     <div className="font-semibold text-slate-800">Таван: {fmtShortPrice(s.ceiling_price)}</div>
-                    <div className="text-teal-700">НЗОК: {fmtShortPrice(s.patient_copay)}</div>
+                    {s.is_otc ? (
+                      <div className="text-sky-700">ОТС (без рецепта)</div>
+                    ) : (
+                      <div className="text-teal-700">НЗОК: {fmtShortPrice(s.patient_copay)}</div>
+                    )}
                   </div>
                 </button>
               ))}
@@ -181,8 +189,17 @@ export function CheckerComplaintTab({
                 Избрано: {selectedDrug.name} ({selectedDrug.strength}, {selectedDrug.pack_text})
               </p>
               <p className="font-mono-num text-xs text-teal-800 mt-0.5">
-                Законов таван: <strong>{fmtPrice(selectedDrug.ceiling_price, showBgn)}</strong> · Макс. доплащане по НЗОК:{' '}
-                <strong>{fmtPrice(selectedDrug.patient_copay, showBgn)}</strong>
+                {selectedDrug.is_otc ? (
+                  <>
+                    Лекарство без рецепта (ОТС) · Законов таван (НСЦРЛП):{' '}
+                    <strong>{fmtPrice(selectedDrug.ceiling_price, showBgn)}</strong>
+                  </>
+                ) : (
+                  <>
+                    Законов таван: <strong>{fmtPrice(selectedDrug.ceiling_price, showBgn)}</strong> · Макс. доплащане по НЗОК:{' '}
+                    <strong>{fmtPrice(selectedDrug.patient_copay, showBgn)}</strong>
+                  </>
+                )}
               </p>
             </div>
             <button
@@ -235,15 +252,52 @@ export function CheckerComplaintTab({
               </div>
             </div>
 
-            <label className="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer rounded-xl bg-slate-50 border border-slate-200 p-3.5">
-              <input
-                type="checkbox"
-                checked={withNhif}
-                onChange={(e) => setWithNhif(e.target.checked)}
-                className="w-4 h-4 mt-0.5 accent-teal-700 rounded"
-              />
-              <span>Купено с рецепта по НЗОК (сравни с макс. доплащане вместо с пълната цена)</span>
-            </label>
+            <div>
+              <label className="block text-xs font-medium text-slate-600 mb-1.5">Как е купено лекарството?</label>
+              {selectedDrug?.is_otc ? (
+                <div className="rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs text-sky-900">
+                  <strong>Лекарство без рецепта (ОТС)</strong> · Сравнява се с максималната продажна цена по регистъра
+                  на НСЦРЛП (<span className="font-mono-num font-bold">{fmtShortPrice(selectedDrug.ceiling_price)}</span>).
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWithNhif(false);
+                      setCheckResult(null);
+                    }}
+                    className={`soft-btn border p-3 text-left ${
+                      !withNhif
+                        ? 'bg-teal-50 border-teal-500 text-teal-950 ring-2 ring-teal-500/15'
+                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-white'
+                    }`}
+                  >
+                    <div className="text-xs font-bold">Без НЗОК (свободна продажба)</div>
+                    <div className="text-[11px] font-mono-num text-slate-500 mt-0.5">
+                      Таван: {selectedDrug ? fmtShortPrice(selectedDrug.ceiling_price) : 'избери лекарство'}
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWithNhif(true);
+                      setCheckResult(null);
+                    }}
+                    className={`soft-btn border p-3 text-left ${
+                      withNhif
+                        ? 'bg-teal-50 border-teal-500 text-teal-950 ring-2 ring-teal-500/15'
+                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-white'
+                    }`}
+                  >
+                    <div className="text-xs font-bold">С рецепта по НЗОК</div>
+                    <div className="text-[11px] font-mono-num text-slate-500 mt-0.5">
+                      Макс. доплащане: {selectedDrug ? fmtShortPrice(selectedDrug.patient_copay) : 'избери лекарство'}
+                    </div>
+                  </button>
+                </div>
+              )}
+            </div>
 
             {checkErr && <p className="text-xs font-medium text-rose-600">{checkErr}</p>}
 
@@ -272,16 +326,26 @@ export function CheckerComplaintTab({
                 <div>
                   <h4 className="font-bold text-base">
                     {checkResult.verdict === 'ILLEGAL_OVERCHARGE'
-                      ? `Установена надценка над тавана: +${checkResult.overcharge_eur.toFixed(2)} € (+${checkResult.overcharge_pct}%)`
+                      ? checkResult.with_nhif && checkResult.legal_cap_eur === 0
+                        ? `Неправомерно доплащане: +${checkResult.overcharge_eur.toFixed(2)} € (по НЗОК е безплатно!)`
+                        : `Установена надценка над ${checkResult.with_nhif ? 'доплащането по НЗОК' : 'тавана'}: +${checkResult.overcharge_eur.toFixed(2)} €${
+                            checkResult.overcharge_pct != null ? ` (+${checkResult.overcharge_pct}%)` : ''
+                          }`
                       : checkResult.verdict === 'BELOW_CAP'
-                      ? 'Цената е под законовия таван (в норма)'
-                      : 'Цената е точно на законовия таван (в норма)'}
+                      ? `Цената е под ${checkResult.with_nhif ? 'макс. доплащане по НЗОК' : 'законовия таван'} (в норма)`
+                      : `Цената е точно на ${checkResult.with_nhif ? 'макс. доплащане по НЗОК' : 'законовия таван'} (в норма)`}
                   </h4>
                   <p className="text-xs sm:text-sm mt-1 opacity-90">
-                    Платено: <strong className="font-mono-num">{fmtPrice(checkResult.paid_eur, showBgn)}</strong> ·
-                    Законов таван:{' '}
+                    Платено: <strong className="font-mono-num">{fmtPrice(checkResult.paid_eur, showBgn)}</strong> ·{' '}
+                    {checkResult.with_nhif ? 'Макс. доплащане по НЗОК' : 'Законов таван'}:{' '}
                     <strong className="font-mono-num">{fmtPrice(checkResult.legal_cap_eur, showBgn)}</strong>
                   </p>
+                  {checkResult.with_nhif && checkResult.verdict === 'ILLEGAL_OVERCHARGE' && (
+                    <p className="text-xs mt-1.5 text-rose-800/80">
+                      (Ако си го купил <strong>без рецепта по НЗОК</strong>, превключи горе на „Без НЗОК“ — пълният
+                      таван е <span className="font-mono-num font-semibold">{fmtShortPrice(checkResult.drug.ceiling_price)}</span>.)
+                    </p>
+                  )}
                   {checkResult.verdict === 'ILLEGAL_OVERCHARGE' && (
                     <p className="text-xs mt-2 bg-white/70 rounded-xl p-2.5 text-rose-900">
                       Нарушение на чл. 261а, ал. 1 от ЗЛПХМ. Запази касовия бон и използвай формата вдясно, за да

@@ -31,6 +31,11 @@ export interface CheapestAlt {
   markup_ratio: number;
 }
 
+export interface DrugStrengthOption {
+  strength: string;
+  drugId: string;
+}
+
 export interface Drug {
   id: string;
   nhif_code: string;
@@ -52,6 +57,8 @@ export interface Drug {
   price_per_unit: number | null;
   copay_per_unit: number | null;
   is_retail: boolean;
+  is_otc?: boolean;
+  source_register?: string;
   prescription: string;
   icd_codes: string;
   indications?: string;
@@ -61,6 +68,15 @@ export interface Drug {
   cheapest_alt: CheapestAlt | null;
   shortage: ShortageInfo | null;
   dec1_change: Dec1Change | null;
+  // Grouped card metadata (when grouped=1)
+  variants_count?: number;
+  strengths?: DrugStrengthOption[];
+  min_ceiling_price?: number;
+  max_ceiling_price?: number;
+  min_copay?: number;
+  max_copay?: number;
+  best_savings_retail?: number;
+  best_markup_ratio?: number;
 }
 
 export interface Sighting {
@@ -82,6 +98,7 @@ export interface Sighting {
 
 export interface DrugDetailResponse {
   drug: Drug;
+  same_brand_variants: Drug[];
   exact_alternatives: Drug[];
   other_inn_alternatives: Drug[];
   sightings: Sighting[];
@@ -91,6 +108,7 @@ export interface RipoffPair {
   inn: string;
   strength: string;
   form: string;
+  is_otc?: boolean;
   expensive: {
     id: string;
     name: string;
@@ -157,8 +175,11 @@ export interface Pharmacy {
 
 export interface Stats {
   dataset_effective_date: string;
+  otc_effective_date?: string;
   next_effective_date: string;
   total_active_drugs: number;
+  total_rx_drugs?: number;
+  total_otc_drugs?: number;
   total_delisted_drugs: number;
   unique_molecules: number;
   shortage_flagged_drugs: number;
@@ -189,7 +210,7 @@ export interface PriceCheckResult {
   with_nhif: boolean;
   overcharge_eur: number;
   overcharge_bgn: number;
-  overcharge_pct: number;
+  overcharge_pct: number | null;
   verdict: 'ILLEGAL_OVERCHARGE' | 'BELOW_CAP' | 'AT_LEGAL_CAP';
   cheaper_alternatives: Drug[];
 }

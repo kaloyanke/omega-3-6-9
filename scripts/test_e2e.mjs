@@ -31,25 +31,35 @@ try {
   await waitForReady();
   console.log('✓ Server booted & SQLite seeded cleanly');
 
-  // 1. Frontend HTML + security headers
+  // 1. Frontend HTML + hero assets + security headers
   const homeRes = await fetch(`${BASE}/`);
   assert.equal(homeRes.status, 200);
   const homeHtml = await homeRes.text();
-  assert.ok(homeHtml.includes('КЪДЕ МИ Е ЛЕКАРСТВОТО'), 'Homepage HTML missing title');
+  assert.ok(homeHtml.toLowerCase().includes('къде ми е лекарството'), 'Homepage HTML missing title');
   assert.equal(homeRes.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(homeRes.headers.get('x-frame-options'), 'SAMEORIGIN');
   assert.equal(homeRes.headers.get('x-powered-by'), null);
-  console.log('✓ Frontend HTML served + Security headers verified');
+  const heroW = await fetch(`${BASE}/hero/white.webp`);
+  const heroR = await fetch(`${BASE}/hero/red.webp`);
+  assert.equal(heroW.status, 200, 'Hero white.webp missing');
+  assert.equal(heroR.status, 200, 'Hero red.webp missing');
+  console.log('✓ Frontend HTML + Hero capsule assets served + Security headers verified');
 
   // 2. Stats
   const stats = await (await fetch(`${BASE}/api/stats`)).json();
-  assert.equal(stats.total_active_drugs, 2227);
+  assert.equal(stats.total_active_drugs, 4177);
+  assert.equal(stats.total_rx_drugs, 2227);
+  assert.equal(stats.total_otc_drugs, 1950);
   assert.equal(stats.burgas_pharmacies_count, 48);
-  assert.ok(stats.max_markup_ratio >= 6.0);
-  console.log(`✓ Stats OK (${stats.total_active_drugs} active drugs, max markup ${stats.max_markup_ratio}x)`);
+  assert.ok(stats.max_markup_ratio >= 8.0);
+  console.log(`✓ Stats OK (${stats.total_active_drugs} active drugs: ${stats.total_rx_drugs} Rx + ${stats.total_otc_drugs} OTC, max markup ${stats.max_markup_ratio}x)`);
 
-  // 3. Cyrillic + Latin + Symptom search
+  // 3. Cyrillic + Latin + OTC + Symptom search + Grouped dosages
   for (const [q, expectedMin] of [
+    ['Парацетамол', 3],
+    ['Аналгин', 1],
+    ['Нурофен', 2],
+    ['Аспирин', 2],
     ['Омепразол', 1],
     ['Еликуис', 1],
     ['Пролиа', 1],
@@ -58,8 +68,22 @@ try {
   ]) {
     const res = await (await fetch(`${BASE}/api/drugs?q=${encodeURIComponent(q)}`)).json();
     assert.ok(res.total >= expectedMin, `Search "${q}" returned ${res.total}, expected >= ${expectedMin}`);
-    console.log(`✓ Search "${q}" -> ${res.total} real matches (top: ${res.items[0].name})`);
+    console.log(`✓ Search "${q}" -> ${res.total} grouped matches (top: ${res.items[0].name}, variants: ${res.items[0].variants_count ?? 1})`);
   }
+
+  // 3b. Verify dosage grouping consolidates variants and modal returns same_brand_variants
+  const groupedConcor = await (await fetch(`${BASE}/api/drugs?q=Concor&grouped=1`)).json();
+  const flatConcor = await (await fetch(`${BASE}/api/drugs?q=Concor&grouped=0`)).json();
+  assert.ok(flatConcor.total > groupedConcor.total, `Expected grouped Concor (${groupedConcor.total}) < flat (${flatConcor.total})`);
+  assert.ok(Array.isArray(groupedConcor.items[0].strengths) && groupedConcor.items[0].strengths.length >= 2);
+  const concorDetail = await (await fetch(`${BASE}/api/drugs/${encodeURIComponent(groupedConcor.items[0].id)}`)).json();
+  assert.ok(Array.isArray(concorDetail.same_brand_variants) && concorDetail.same_brand_variants.length >= 2);
+  console.log(`✓ Dosage grouping OK (Concor: ${flatConcor.total} packs -> ${groupedConcor.total} grouped cards, ${concorDetail.same_brand_variants.length} modal variants)`);
+
+  // 3c. Verify OTC filter
+  const otcRes = await (await fetch(`${BASE}/api/drugs?q=Парацетамол&otc=1`)).json();
+  assert.ok(otcRes.total >= 1 && otcRes.items.every((i) => i.is_otc === true));
+  console.log(`✓ OTC filter OK (${otcRes.total} OTC Paracetamol groups)`);
 
   // 4. Ripoffs + Drug X-Ray
   const ripoffs = await (await fetch(`${BASE}/api/ripoffs`)).json();

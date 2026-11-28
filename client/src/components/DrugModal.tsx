@@ -8,8 +8,9 @@ import {
   ReceiptText,
   FileText,
   CheckCircle2,
+  ExternalLink,
 } from 'lucide-react';
-import { api, fmtPrice, fmtShortPrice, BGN_RATE } from '../api';
+import { api, fmtPrice, fmtShortPrice, BGN_RATE, pharmacySearchLinks } from '../api';
 import type { Drug, DrugDetailResponse } from '../types';
 
 interface Props {
@@ -51,6 +52,7 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
 
   const d = data?.drug;
   const cheapest = data?.exact_alternatives?.[0];
+  const variants = data?.same_brand_variants || [];
 
   return (
     <div
@@ -62,14 +64,15 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
       }}
     >
       <div className="w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white border border-slate-200 shadow-2xl relative">
-        {/* Soft Sticky Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between gap-4 bg-white/95 backdrop-blur-md px-6 py-4 border-b border-slate-200">
           <div className="min-w-0">
             <p className="text-xs font-medium text-teal-700">
-              Официални данни · НЗОК ПЛС (16.11.2026)
+              {d?.is_otc
+                ? 'Без рецепта (ОТС) · Официален регистър на НСЦРЛП (02.11.2026)'
+                : 'По рецепта · Официален списък на НЗОК (16.11.2026)'}
             </p>
             <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 truncate">
-              {d ? `${d.name} (${d.strength})` : 'Зареждане...'}
+              {d ? `${d.name}${d.strength ? ` (${d.strength})` : ''}` : 'Зареждане...'}
             </h2>
           </div>
           <button
@@ -91,6 +94,34 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
 
           {!loading && d && data && (
             <>
+              {/* Unified Dosage / Pack Switcher */}
+              {variants.length > 1 && (
+                <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+                  <p className="text-xs font-semibold text-slate-600">
+                    Избери дозировка / опаковка на {d.name} ({variants.length} варианта):
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {variants.map((v) => {
+                      const active = v.id === d.id;
+                      return (
+                        <button
+                          key={v.id}
+                          type="button"
+                          onClick={() => !active && onSelectDrug(v.id)}
+                          className={`soft-btn px-3 py-1.5 text-xs font-mono-num font-semibold border ${
+                            active
+                              ? 'bg-teal-700 text-white border-teal-700 shadow-xs'
+                              : 'bg-white text-slate-700 border-slate-200 hover:border-teal-400'
+                          }`}
+                        >
+                          {v.strength || v.form} {v.pack_text ? `· ${v.pack_text}` : ''} · {fmtShortPrice(v.ceiling_price)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               {/* Shortage Callout */}
               {d.shortage && (
                 <div className="rounded-2xl bg-rose-50 border border-rose-200 p-4 flex items-start gap-3">
@@ -132,46 +163,71 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
                 </div>
               )}
 
-              {/* 3 Clear Price Summary Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
-                  <p className="text-xs font-medium text-slate-500">Законов таван (чл. 261а)</p>
-                  <p className="text-2xl font-bold font-mono-num text-slate-900 mt-1">
-                    {fmtShortPrice(d.ceiling_price)}
-                  </p>
-                  {showBgn && (
-                    <p className="text-xs font-mono-num text-slate-500 mt-0.5">
-                      ≈ {(d.ceiling_price * BGN_RATE).toFixed(2)} лв. · макс. цена
+              {/* Price Summary Cards (tailored for OTC vs NHIF) */}
+              {d.is_otc ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="rounded-2xl bg-teal-50 border border-teal-200 p-4">
+                    <p className="text-xs font-medium text-teal-800">Макс. продажна цена по закон (НСЦРЛП)</p>
+                    <p className="text-2xl font-bold font-mono-num text-teal-950 mt-1">
+                      {fmtShortPrice(d.ceiling_price)}
                     </p>
-                  )}
-                </div>
-
-                <div className="rounded-2xl bg-sky-50/70 border border-sky-200/80 p-4">
-                  <p className="text-xs font-medium text-sky-800">НЗОК покрива ({d.reimb_pct}%)</p>
-                  <p className="text-2xl font-bold font-mono-num text-sky-950 mt-1">
-                    {fmtShortPrice(d.nhif_pays)}
-                  </p>
-                  {showBgn && (
-                    <p className="text-xs font-mono-num text-sky-700/80 mt-0.5">
-                      ≈ {(d.nhif_pays * BGN_RATE).toFixed(2)} лв.
+                    {showBgn && (
+                      <p className="text-xs font-mono-num text-teal-800/80 mt-0.5">
+                        ≈ {(d.ceiling_price * BGN_RATE).toFixed(2)} лв. · аптеката няма право да иска повече
+                      </p>
+                    )}
+                  </div>
+                  <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                    <p className="text-xs font-medium text-slate-500">Цена на 1 единица / опаковка</p>
+                    <p className="text-2xl font-bold font-mono-num text-slate-900 mt-1">
+                      {d.price_per_unit != null ? `${d.price_per_unit.toFixed(2)} € / бр.` : '—'}
                     </p>
-                  )}
-                </div>
-
-                <div className="rounded-2xl bg-teal-50 border border-teal-200 p-4">
-                  <p className="text-xs font-medium text-teal-800">Твоето макс. доплащане</p>
-                  <p className="text-2xl font-bold font-mono-num text-teal-950 mt-1">
-                    {fmtShortPrice(d.patient_copay)}
-                  </p>
-                  {showBgn && (
-                    <p className="text-xs font-mono-num text-teal-800/80 mt-0.5">
-                      ≈ {(d.patient_copay * BGN_RATE).toFixed(2)} лв. с рецепта
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Опаковка: {d.pack_text || d.pack_qty || '—'} · Без лекарско предписание
                     </p>
-                  )}
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                    <p className="text-xs font-medium text-slate-500">Законов таван (чл. 261а)</p>
+                    <p className="text-2xl font-bold font-mono-num text-slate-900 mt-1">
+                      {fmtShortPrice(d.ceiling_price)}
+                    </p>
+                    {showBgn && (
+                      <p className="text-xs font-mono-num text-slate-500 mt-0.5">
+                        ≈ {(d.ceiling_price * BGN_RATE).toFixed(2)} лв. · макс. цена
+                      </p>
+                    )}
+                  </div>
 
-              {/* Clean Product Specs */}
+                  <div className="rounded-2xl bg-sky-50/70 border border-sky-200/80 p-4">
+                    <p className="text-xs font-medium text-sky-800">НЗОК покрива ({d.reimb_pct}%)</p>
+                    <p className="text-2xl font-bold font-mono-num text-sky-950 mt-1">
+                      {fmtShortPrice(d.nhif_pays)}
+                    </p>
+                    {showBgn && (
+                      <p className="text-xs font-mono-num text-sky-700/80 mt-0.5">
+                        ≈ {(d.nhif_pays * BGN_RATE).toFixed(2)} лв.
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="rounded-2xl bg-teal-50 border border-teal-200 p-4">
+                    <p className="text-xs font-medium text-teal-800">Твоето макс. доплащане</p>
+                    <p className="text-2xl font-bold font-mono-num text-teal-950 mt-1">
+                      {fmtShortPrice(d.patient_copay)}
+                    </p>
+                    {showBgn && (
+                      <p className="text-xs font-mono-num text-teal-800/80 mt-0.5">
+                        ≈ {(d.patient_copay * BGN_RATE).toFixed(2)} лв. с рецепта
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Product Specs */}
               <div className="rounded-2xl bg-slate-50/70 border border-slate-200/80 p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 <div>
                   <span className="text-slate-500">Активно вещество (INN): </span>
@@ -180,7 +236,7 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
                 <div>
                   <span className="text-slate-500">Форма и опаковка: </span>
                   <span className="text-slate-800">
-                    {d.form} · {d.pack_text || d.pack_qty}
+                    {d.form} {d.pack_text ? `· ${d.pack_text}` : ''}
                   </span>
                 </div>
                 <div>
@@ -188,53 +244,63 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
                   <span className="text-slate-800">{d.mah || '—'}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500">НЗОК код / ATC: </span>
+                  <span className="text-slate-500">{d.is_otc ? 'Нац. номер: ' : 'НЗОК код / ATC: '}</span>
                   <span className="font-mono-num font-medium text-slate-800">
-                    {d.nhif_code || '—'} · {d.atc}
+                    {d.is_otc ? d.national_number || '—' : `${d.nhif_code || '—'} · ${d.atc}`}
                   </span>
                 </div>
-                {d.icd_codes && (
-                  <div className="sm:col-span-2">
-                    <span className="text-slate-500">МКБ диагнози: </span>
-                    <span className="font-mono-num text-xs bg-white border border-slate-200 rounded-md px-2 py-0.5 text-slate-700">
-                      {d.icd_codes}
-                    </span>
-                  </div>
-                )}
               </div>
 
-              {/* Clear Next-Step Action Buttons */}
-              <div className="flex flex-wrap gap-2.5">
-                <button
-                  onClick={() => {
-                    onClose();
-                    onOpenMapWithDrug(d);
-                  }}
-                  className="soft-btn bg-teal-700 hover:bg-teal-800 text-white px-4 py-2.5 font-semibold text-sm flex items-center gap-2 shadow-xs"
-                >
-                  <MapPin className="w-4 h-4" />
-                  Намери най-близка / най-евтина аптека
-                </button>
-                <button
-                  onClick={() => {
-                    onClose();
-                    onOpenChecker(d, 'overcharge');
-                  }}
-                  className="soft-btn bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-4 py-2.5 font-semibold text-sm flex items-center gap-2"
-                >
-                  <ReceiptText className="w-4 h-4 text-amber-600" />
-                  Провери касов бон
-                </button>
-                <button
-                  onClick={() => {
-                    onClose();
-                    onOpenChecker(d, d.dec1_change?.type === 'delisted' ? 'delisting' : 'shortage');
-                  }}
-                  className="soft-btn bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 px-4 py-2.5 font-semibold text-sm flex items-center gap-2"
-                >
-                  <FileText className="w-4 h-4" />
-                  Подай официален сигнал
-                </button>
+              {/* Action Buttons + Live Online Chain Check */}
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-2.5">
+                  <button
+                    onClick={() => {
+                      onClose();
+                      onOpenMapWithDrug(d);
+                    }}
+                    className="soft-btn bg-teal-700 hover:bg-teal-800 text-white px-4 py-2.5 font-semibold text-sm flex items-center gap-2 shadow-xs"
+                  >
+                    <MapPin className="w-4 h-4" />
+                    Аптеки в Бургас (карта + сигнали)
+                  </button>
+                  <button
+                    onClick={() => {
+                      onClose();
+                      onOpenChecker(d, 'overcharge');
+                    }}
+                    className="soft-btn bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-4 py-2.5 font-semibold text-sm flex items-center gap-2"
+                  >
+                    <ReceiptText className="w-4 h-4 text-amber-600" />
+                    Провери касов бон
+                  </button>
+                  <button
+                    onClick={() => {
+                      onClose();
+                      onOpenChecker(d, d.dec1_change?.type === 'delisted' ? 'delisting' : 'shortage');
+                    }}
+                    className="soft-btn bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 px-4 py-2.5 font-semibold text-sm flex items-center gap-2"
+                  >
+                    <FileText className="w-4 h-4" />
+                    Подай сигнал
+                  </button>
+                </div>
+
+                {/* Live Online Pharmacy Price & Stock Check Links */}
+                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                  <span>Провери актуална онлайн цена и наличност директно в аптеки:</span>
+                  {pharmacySearchLinks(d.name).map((link) => (
+                    <a
+                      key={link.label}
+                      href={link.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-lg bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 border border-slate-200 px-2.5 py-1 font-medium inline-flex items-center gap-1 transition"
+                    >
+                      {link.label} <ExternalLink className="w-3 h-3" />
+                    </a>
+                  ))}
+                </div>
               </div>
 
               {/* Exact-Molecule Generic Alternatives Table */}
@@ -242,7 +308,7 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-emerald-600" />
-                    Същата молекула и доза ({d.inn} · {d.strength}) — {data.exact_alternatives.length} варианта
+                    Същата молекула и доза ({d.inn}{d.strength ? ` · ${d.strength}` : ''}) — {data.exact_alternatives.length} варианта
                   </h3>
                   {cheapest && cheapest.id !== d.id && d.cheapest_alt && d.cheapest_alt.savings_retail > 0.5 && (
                     <span className="rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-1 font-mono-num font-semibold text-xs">
@@ -253,7 +319,7 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
 
                 {data.exact_alternatives.length <= 1 ? (
                   <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-600">
-                    Няма друг регистриран продукт в ПЛС със същата точна доза ({d.strength}) и форма.
+                    Няма друг регистриран продукт в този регистър със същата точна доза и форма.
                   </div>
                 ) : (
                   <div className="rounded-2xl border border-slate-200 overflow-x-auto bg-white">
@@ -262,8 +328,8 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
                         <tr className="bg-slate-50 text-slate-500 text-xs font-semibold border-b border-slate-200">
                           <th className="px-4 py-3">Лекарство</th>
                           <th className="px-4 py-3">Опаковка</th>
-                          <th className="px-4 py-3">Пределна цена</th>
-                          <th className="px-4 py-3">Доплащане</th>
+                          <th className="px-4 py-3">Макс. цена</th>
+                          {!d.is_otc && <th className="px-4 py-3">Доплащане</th>}
                           <th className="px-4 py-3">Цена / бр.</th>
                         </tr>
                       </thead>
@@ -303,9 +369,11 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
                               <td className="px-4 py-3 font-mono-num font-semibold text-slate-900">
                                 {fmtPrice(alt.ceiling_price, showBgn)}
                               </td>
-                              <td className="px-4 py-3 font-mono-num font-semibold text-teal-700">
-                                {fmtPrice(alt.patient_copay, showBgn)}
-                              </td>
+                              {!d.is_otc && (
+                                <td className="px-4 py-3 font-mono-num font-semibold text-teal-700">
+                                  {fmtPrice(alt.patient_copay, showBgn)}
+                                </td>
+                              )}
                               <td className="px-4 py-3 font-mono-num text-xs text-slate-500">
                                 {alt.price_per_unit != null ? `${alt.price_per_unit.toFixed(3)} €` : '—'}
                               </td>
@@ -333,8 +401,7 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
                             {o.name} · <span className="font-mono-num text-slate-600">{o.strength}</span>
                           </div>
                           <div className="text-xs text-slate-500 mt-0.5">
-                            {o.pack_text} · таван {fmtShortPrice(o.ceiling_price)} · доплащане{' '}
-                            {fmtShortPrice(o.patient_copay)}
+                            {o.pack_text} · макс. {fmtShortPrice(o.ceiling_price)}
                           </div>
                         </button>
                       ))}
@@ -343,11 +410,10 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
                 )}
               </div>
 
-              {/* Recent Sightings */}
               {data.sightings.length > 0 && (
                 <div className="space-y-2.5">
                   <h4 className="font-semibold text-sm text-slate-800 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-teal-600" /> Последни сигнали от аптеки в Бургас
+                    <CheckCircle2 className="w-4 h-4 text-teal-600" /> Последни потвърдени сигнали от аптеки в Бургас
                   </h4>
                   <div className="space-y-2">
                     {data.sightings.map((s) => (
@@ -370,7 +436,9 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
                           }`}
                         >
                           {s.status === 'in_stock'
-                            ? 'Налично'
+                            ? s.reported_price_eur
+                              ? `Налично · ${fmtShortPrice(s.reported_price_eur)}`
+                              : 'Налично'
                             : s.status === 'overcharged'
                             ? `Надценка (${fmtShortPrice(s.reported_price_eur)})`
                             : 'Няма го'}

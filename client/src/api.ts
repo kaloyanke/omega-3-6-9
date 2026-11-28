@@ -25,6 +25,15 @@ export function fmtShortPrice(eur: number | null | undefined): string {
   return `${eur.toFixed(2)} €`;
 }
 
+export function pharmacySearchLinks(drugName: string) {
+  const q = encodeURIComponent(drugName.trim());
+  return [
+    { label: 'SOpharmacy', url: `https://sopharmacy.bg/bg/search/?text=${q}` },
+    { label: 'Аптеки Subra', url: `https://subra.bg/bg/product-search-listings?search=${q}` },
+    { label: 'Аптеки Framar', url: `https://apteka.framar.bg/search?q=${q}` },
+  ];
+}
+
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
   const data = await res.json();
@@ -41,7 +50,9 @@ export const api = {
     q?: string;
     shortage?: boolean;
     dec1?: boolean;
+    otc?: '1' | '0' | null;
     reimb?: number | null;
+    grouped?: boolean;
     sort?: string;
     limit?: number;
   }) => {
@@ -49,10 +60,12 @@ export const api = {
     if (params.q) usp.set('q', params.q);
     if (params.shortage) usp.set('shortage', '1');
     if (params.dec1) usp.set('dec1', '1');
+    if (params.otc) usp.set('otc', params.otc);
     if (params.reimb !== undefined && params.reimb !== null) usp.set('reimb', String(params.reimb));
+    if (params.grouped === false) usp.set('grouped', '0');
     if (params.sort) usp.set('sort', params.sort);
     if (params.limit) usp.set('limit', String(params.limit));
-    return fetchJson<{ total: number; query: string; expanded_aliases: string[]; items: Drug[] }>(
+    return fetchJson<{ total: number; total_variants?: number; query: string; expanded_aliases: string[]; items: Drug[] }>(
       `/api/drugs?${usp.toString()}`
     );
   },

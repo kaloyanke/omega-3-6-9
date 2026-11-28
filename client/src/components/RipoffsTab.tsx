@@ -60,19 +60,26 @@ export function RipoffsTab({ showBgn, onSelectDrug }: Props) {
       {loading ? (
         <div className="py-12 text-center text-slate-500 font-medium">Изчисляваме ценовите разлики...</div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {items.map((r, idx) => {
             const cheapWidthPct = Math.max(12, Math.round((1 / r.markup_ratio) * 100));
             const yearlySavings = r.retail_savings_eur * 12;
             return (
-              <div key={`${r.expensive.id}-${r.cheapest.id}`} className="soft-card p-5 sm:p-6 space-y-4">
+              <div key={`${r.expensive.id}-${r.cheapest.id}`} className="soft-card p-6 space-y-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold text-teal-700">
-                      #{idx + 1} · {r.inn} · {r.strength}
+                    <p className="text-xs font-semibold text-teal-700 flex flex-wrap items-center gap-1.5">
+                      <span>#{idx + 1} · {r.inn} · {r.strength}</span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] ${
+                          r.is_otc ? 'bg-teal-50 text-teal-800 border border-teal-200' : 'bg-slate-100 text-slate-600'
+                        }`}
+                      >
+                        {r.is_otc ? 'Без рецепта' : 'По НЗОК'}
+                      </span>
                     </p>
                     <p className="text-xs text-slate-500 mt-0.5">
-                      {r.form} · {r.alternatives_count} варианта в НЗОК
+                      {r.form} · {r.alternatives_count} варианта
                     </p>
                   </div>
                   <span className="rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-mono-num font-bold text-base px-3 py-1 shrink-0">

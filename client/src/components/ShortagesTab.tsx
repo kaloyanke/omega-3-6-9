@@ -46,9 +46,9 @@ export function ShortagesTab({ onSelectDrug, onReportShortage }: Props) {
       {loading ? (
         <div className="py-12 text-center text-slate-500 font-medium">Зареждаме данните за дефицит...</div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {groups.map((g) => (
-            <div key={g.id} className="soft-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+            <div key={g.id} className="soft-card p-6 flex flex-col justify-between gap-5">
               <div className="space-y-3.5">
                 <div className="flex items-start justify-between gap-3">
                   <div>

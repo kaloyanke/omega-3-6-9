@@ -1,4 +1,4 @@
-// Bi-directional Bulgarian Cyrillic <-> Latin phonetic search & symptom/category helper
+// Bi-directional Bulgarian Cyrillic <-> Latin phonetic search & symptom/category helper (Rx + OTC)
 
 const CYR_TO_LAT = {
   а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ж: 'zh', з: 'z',
@@ -7,8 +7,39 @@ const CYR_TO_LAT = {
   ш: 'sh', щ: 'sht', ъ: 'a', ь: '', ю: 'yu', я: 'ya',
 };
 
-// Common Bulgarian patient terms & everyday Cyrillic drug spellings -> INN / commercial equivalents
 const BG_ALIASES = {
+  // OTC everyday medicines & symptoms
+  'парацетамол': ['paracetamol', 'panadol', 'efferalgan'],
+  'панадол': ['panadol', 'paracetamol'],
+  'аналгин': ['analgin', 'metamizole', 'hexalgin'],
+  'нурофен': ['nurofen', 'ibuprofen', 'mig', 'blokmax'],
+  'ибупрофен': ['ibuprofen', 'nurofen', 'blokmax', 'mig'],
+  'аспирин': ['aspirin', 'acetylsalicylic', 'acard', 'acetylin'],
+  'спазмалгон': ['spasmalgon', 'metamizole'],
+  'беналгин': ['benalgin', 'metamizole'],
+  'но-шпа': ['no-spa', 'drotaverine'],
+  'ношпа': ['no-spa', 'drotaverine'],
+  'олинт': ['olynth', 'xylometazoline', 'otrivin'],
+  'отривин': ['otrivin', 'xylometazoline', 'olynth'],
+  'смекта': ['smecta', 'diosmectite'],
+  'еспумизан': ['espumisan', 'simeticone'],
+  'волтарен': ['voltaren', 'diclofenac'],
+  'кларитин': ['claritine', 'loratadine'],
+  'лоратадин': ['loratadine', 'claritine'],
+  'стрепсилс': ['strepsils'],
+  'мукосолван': ['mucosolvan', 'ambroxol'],
+  'фервекс': ['fervex', 'paracetamol'],
+  'тайлол': ['tylol', 'paracetamol'],
+  'главоболие': ['paracetamol', 'ibuprofen', 'metamizole', 'analgin', 'nurofen', 'aspirin', 'benalgin'],
+  'температура': ['paracetamol', 'ibuprofen', 'metamizole', 'nurofen', 'analgin', 'panadol'],
+  'болка': ['ibuprofen', 'metamizole', 'paracetamol', 'ketoprofen', 'diclofenac', 'analgin', 'nurofen', 'spasmalgon'],
+  'настинка': ['paracetamol', 'ibuprofen', 'xylometazoline', 'ambroxol', 'acetylcysteine'],
+  'хрема': ['xylometazoline', 'oxymetazoline', 'olynth', 'otrivin'],
+  'кашлица': ['ambroxol', 'acetylcysteine', 'bromhexine', 'mucosolvan', 'acc'],
+  'алергия': ['cetirizine', 'loratadine', 'desloratadine', 'levocetirizine', 'fexofenadine'],
+  'разстройство': ['loperamide', 'diosmectite', 'smecta'],
+  'подуване': ['simeticone', 'espumisan'],
+  // Rx chronic conditions & brands
   'кръвно': ['amlodipine', 'perindopril', 'valsartan', 'olmesartan', 'irbesartan', 'losartan', 'ramipril', 'telmisartan', 'bisoprolol', 'lisinopril'],
   'хипертония': ['amlodipine', 'perindopril', 'valsartan', 'olmesartan', 'irbesartan', 'losartan', 'ramipril', 'telmisartan'],
   'диабет': ['metformin', 'insulin', 'dapagliflozin', 'empagliflozin', 'gliclazide', 'sitagliptin', 'semaglutide', 'liraglutide'],
@@ -68,7 +99,6 @@ export function cyrToLat(str) {
   return out;
 }
 
-// Phonetic skeleton so e.g. "есциталопрам" <-> "escitalopram", "цефуроксим" <-> "cefuroxime", "финастерид" <-> "finasteride" match smoothly
 export function phoneticKey(str) {
   return cyrToLat(str)
     .toLowerCase()

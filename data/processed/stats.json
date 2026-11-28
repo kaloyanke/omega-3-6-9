@@ -1,13 +1,16 @@
 {
   "dataset_effective_date": "16.11.2026",
+  "otc_effective_date": "02.11.2026",
   "next_effective_date": "01.12.2026",
-  "total_active_drugs": 2227,
+  "total_active_drugs": 4177,
+  "total_rx_drugs": 2227,
+  "total_otc_drugs": 1950,
   "total_delisted_drugs": 2731,
-  "unique_molecules": 491,
+  "unique_molecules": 875,
   "shortage_flagged_drugs": 34,
   "shortage_orders_groups": 8,
-  "ripoff_pairs_found": 65,
-  "max_markup_ratio": 6.48,
+  "ripoff_pairs_found": 117,
+  "max_markup_ratio": 8.71,
   "dec1_changes_total": 36,
   "dec1_copay_increases": 1,
   "dec1_delisted": 7,
@@ -17,8 +20,12 @@
   "bgn_rate": 1.95583,
   "sources": [
     {
-      "name": "НЗОК — Списък с лекарствени продукти (в сила от 16.11.2026 г.)",
+      "name": "НЗОК — Списък с лекарствени продукти по рецепта (в сила от 16.11.2026 г.)",
       "url": "https://www.nhif.bg/bg/medicine_food/medical-list/2026"
+    },
+    {
+      "name": "НСЦРЛП — Регистър на максималните продажни цени БЕЗ рецепта / ОТС (актуализация 02.11.2026 г.)",
+      "url": "https://portal.ncpr.bg/registers/pages/register/list-medicament.xhtml"
     },
     {
       "name": "НЗОК — Изменение на ПЛС-НЗОК (в сила от 01.12.2026 г.)",

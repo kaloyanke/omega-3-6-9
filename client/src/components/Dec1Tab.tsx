@@ -69,7 +69,7 @@ export function Dec1Tab({ showBgn, onSelectDrug }: Props) {
       {loading ? (
         <div className="py-12 text-center text-slate-500 font-medium">Сравняваме официалните списъци...</div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {items.map((item) => {
             const isDelisted = item.type === 'delisted';
             const isUp = item.type === 'copay_up' || item.type === 'price_up';
@@ -77,7 +77,7 @@ export function Dec1Tab({ showBgn, onSelectDrug }: Props) {
             return (
               <div
                 key={`${item.id}-${item.type}`}
-                className="soft-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="soft-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">

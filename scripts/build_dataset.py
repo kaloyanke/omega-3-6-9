@@ -26,20 +26,18 @@ def parse_pack_qty(g_val, h_val=''):
     m = re.search(r'(\d+(?:\.\d+)?)', str(h_val or ''))
     return float(m.group(1)) if m else None
 
-def load_nhif_xlsx(path):
+def read_xlsx_rows(path):
     with zipfile.ZipFile(path) as z:
+        ns = {'s': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
         shared = []
         if 'xl/sharedStrings.xml' in z.namelist():
             root = ET.fromstring(z.read('xl/sharedStrings.xml'))
-            ns = {'s': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
             for si in root.findall('s:si', ns):
                 shared.append(''.join(t.text or '' for t in si.findall('.//s:t', ns)))
-        root = ET.fromstring(z.read('xl/worksheets/sheet1.xml'))
-        ns = {'s': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
-        drugs = []
-        for idx, r in enumerate(root.findall('.//s:sheetData/s:row', ns)):
-            if idx < 8:
-                continue
+        sheet_name = sorted([n for n in z.namelist() if n.startswith('xl/worksheets/sheet')])[0]
+        root = ET.fromstring(z.read(sheet_name))
+        rows = []
+        for r in root.findall('.//s:sheetData/s:row', ns):
             row = {}
             for c in r.findall('s:c', ns):
                 ref = c.attrib.get('r', '')
@@ -57,61 +55,191 @@ def load_nhif_xlsx(path):
                 else:
                     val = v.text or ''
                 row[col] = val.strip()
+            rows.append(row)
+        return rows
 
-            name = row.get('C', '')
-            inn = row.get('B', '')
-            form = row.get('D', '')
-            status = row.get('AB', '')
-            if not name or not inn or not form:
-                continue
+def form_bucket(form_str):
+    f = form_str.lower()
+    if any(w in f for w in ['tablet', 'capsule', 'таблет', 'капсул', 'lozenge', 'pastille']):
+        return 'oral_solid'
+    if any(w in f for w in ['injection', 'infusion', 'инжекц', 'инфуз', 'syringe', 'pen']):
+        return 'injectable'
+    if any(w in f for w in ['suspension', 'syrup', 'oral solution', 'drops', 'капки', 'сироп', 'суспенз', 'sachet', 'powder for oral', 'granules']):
+        return 'oral_liquid'
+    if any(w in f for w in ['inhalation', 'spray', 'инхалац', 'спрей', 'nasal']):
+        return 'inhaler'
+    if any(w in f for w in ['cream', 'gel', 'ointment', 'крем', 'гел', 'маз', 'cutaneous', 'plaster']):
+        return 'topical'
+    if any(w in f for w in ['suppositor', 'свещич']):
+        return 'suppository'
+    return f[:20]
 
-            max_retail = parse_float(row.get('M'))
-            wholesale = parse_float(row.get('L'))
-            nhif_pays = parse_float(row.get('Q')) or 0.0
-            reimb_pct = parse_float(row.get('P')) or 0.0
-            # Effective ceiling price: pharmacy retail if present, else wholesale (hospital/100% reimbursed)
-            ceiling = max_retail if max_retail is not None else wholesale
-            if ceiling is None or ceiling <= 0:
-                continue
+def load_nhif_xlsx(path):
+    raw_rows = read_xlsx_rows(path)
+    drugs = []
+    for idx, row in enumerate(raw_rows[8:], start=8):
+        name = row.get('C', '')
+        inn = row.get('B', '')
+        form = row.get('D', '')
+        status = row.get('AB', '')
+        if not name or not inn or not form:
+            continue
 
-            copay = round(max(0.0, ceiling - nhif_pays), 2)
-            pack_qty = parse_pack_qty(row.get('G'), row.get('H'))
-            strength_num = row.get('E', '').strip()
-            strength_unit = row.get('F', '').strip()
-            strength = f"{strength_num} {strength_unit}".strip()
+        max_retail = parse_float(row.get('M'))
+        wholesale = parse_float(row.get('L'))
+        nhif_pays = parse_float(row.get('Q')) or 0.0
+        reimb_pct = parse_float(row.get('P')) or 0.0
+        ceiling = max_retail if max_retail is not None else wholesale
+        if ceiling is None or ceiling <= 0:
+            continue
 
-            is_active = ('активен' in status.lower()) and ('заличен' not in row.get('AG', '').lower())
+        copay = round(max(0.0, ceiling - nhif_pays), 2)
+        pack_qty = parse_pack_qty(row.get('G'), row.get('H'))
+        strength_num = row.get('E', '').strip()
+        strength_unit = row.get('F', '').strip()
+        strength = f"{strength_num} {strength_unit}".strip()
 
-            drugs.append({
-                'id': row.get('AF') or f"NN-{row.get('AC', idx)}",
-                'nhif_code': row.get('AF', ''),
-                'national_number': row.get('AC', ''),
-                'atc': row.get('A', ''),
-                'inn': inn,
-                'inn_norm': re.sub(r'\s+', ' ', inn.lower().strip()),
-                'name': name,
-                'form': form,
-                'strength': strength,
-                'strength_norm': re.sub(r'\s+', '', strength.lower()),
-                'pack_qty': pack_qty,
-                'pack_text': row.get('H', '') or (f"x {int(pack_qty) if pack_qty and pack_qty.is_integer() else pack_qty}" if pack_qty else ''),
-                'mah': row.get('I', ''),
-                'wholesale_price': round(wholesale, 2) if wholesale is not None else None,
-                'max_retail_price': round(max_retail, 2) if max_retail is not None else None,
-                'ceiling_price': round(ceiling, 2),
-                'reimb_pct': int(round(reimb_pct)) if reimb_pct else 0,
-                'nhif_pays': round(nhif_pays, 2),
-                'patient_copay': copay,
-                'price_per_unit': round(ceiling / pack_qty, 4) if pack_qty and pack_qty > 0 else None,
-                'copay_per_unit': round(copay / pack_qty, 4) if pack_qty and pack_qty > 0 else None,
-                'icd_codes': row.get('U', ''),
-                'indications': row.get('R', '')[:300],
-                'prescription': row.get('AI', ''),
-                'protocol': row.get('AJ', ''),
-                'status': 'active' if is_active else 'delisted',
-                'is_retail': max_retail is not None,
-            })
-        return drugs
+        is_active = ('активен' in status.lower()) and ('заличен' not in row.get('AG', '').lower())
+
+        drugs.append({
+            'id': row.get('AF') or f"NN-{row.get('AC', idx)}",
+            'nhif_code': row.get('AF', ''),
+            'national_number': row.get('AC', ''),
+            'atc': row.get('A', ''),
+            'inn': inn,
+            'inn_norm': re.sub(r'\s+', ' ', inn.lower().strip()),
+            'name': name,
+            'form': form,
+            'strength': strength,
+            'strength_norm': re.sub(r'\s+', '', strength.lower()),
+            'pack_qty': pack_qty,
+            'pack_text': row.get('H', '') or (f"x {int(pack_qty) if pack_qty and pack_qty.is_integer() else pack_qty}" if pack_qty else ''),
+            'mah': row.get('I', ''),
+            'wholesale_price': round(wholesale, 2) if wholesale is not None else None,
+            'max_retail_price': round(max_retail, 2) if max_retail is not None else None,
+            'ceiling_price': round(ceiling, 2),
+            'reimb_pct': int(round(reimb_pct)) if reimb_pct else 0,
+            'nhif_pays': round(nhif_pays, 2),
+            'patient_copay': copay,
+            'price_per_unit': round(ceiling / pack_qty, 4) if pack_qty and pack_qty > 0 else None,
+            'copay_per_unit': round(copay / pack_qty, 4) if pack_qty and pack_qty > 0 else None,
+            'icd_codes': row.get('U', ''),
+            'indications': row.get('R', '')[:300],
+            'prescription': row.get('AI', '') or 'По лекарско предписание (НЗОК)',
+            'protocol': row.get('AJ', ''),
+            'status': 'active' if is_active else 'delisted',
+            'is_retail': max_retail is not None,
+            'is_otc': False,
+            'source_register': 'NHIF_PLS',
+        })
+    return drugs
+
+def parse_otc_description(desc):
+    # Example: "Analgin, Tablet, 500, mg, Pack: 20, Blister PVC/Al"
+    # Example: "Benalgin, Tablet, 500 mg/50 mg/38,75 mg, -, Pack: 10, Blister PVC/Al"
+    # Example: "Analgin, Oral drops, solution, 500 mg/ml - 20 ml, -, Pack: 1, Bottle"
+    pack_qty = None
+    pack_text = ''
+    m_pack = re.search(r',\s*Pack:\s*([0-9]+(?:[.,][0-9]+)?)([^,]*)', desc, flags=re.I)
+    before_pack = desc
+    if m_pack:
+        pack_qty = parse_float(m_pack.group(1))
+        extra_unit = m_pack.group(2).strip()
+        if pack_qty:
+            qty_str = str(int(pack_qty)) if pack_qty.is_integer() else str(pack_qty)
+            pack_text = f"x {qty_str}" + (f" {extra_unit}" if extra_unit else '')
+        before_pack = desc[:m_pack.start()].strip()
+
+    parts = [p.strip() for p in before_pack.split(',') if p.strip() and p.strip() != '-']
+    if not parts:
+        return desc.strip(), '', '', pack_qty, pack_text
+
+    raw_name = parts[0]
+    # Clean ALL CAPS names slightly (keep acronyms <= 4 chars like ACC, N-A)
+    if raw_name.isupper() and len(raw_name) > 5:
+        name = raw_name.title()
+    else:
+        name = raw_name
+
+    rest = parts[1:]
+    # Detect strength start: first token containing a digit
+    strength_idx = None
+    for i, tok in enumerate(rest):
+        if re.search(r'\d', tok):
+            strength_idx = i
+            break
+
+    if strength_idx is not None:
+        form = ', '.join(rest[:strength_idx]).strip() or 'Лекарствен продукт'
+        strength_parts = rest[strength_idx:]
+        # Join "500" + "mg" cleanly as "500 mg"
+        strength = ' '.join(strength_parts).strip()
+    else:
+        form = ', '.join(rest).strip() or 'Лекарствен продукт'
+        strength = ''
+
+    # Clean trailing dashes or excess spaces
+    strength = re.sub(r'\s+', ' ', strength).strip(' -')
+    return name, form, strength, pack_qty, pack_text
+
+def load_ncpr_otc_xlsx(path):
+    if not path.exists():
+        return []
+    raw_rows = read_xlsx_rows(path)
+    drugs = []
+    seen_ids = set()
+    for idx, row in enumerate(raw_rows[6:], start=6):
+        inn = row.get('A', '').strip()
+        desc = row.get('C', '').strip()
+        status = row.get('M', '').strip()
+        max_price = parse_float(row.get('F'))
+        if not inn or not desc or max_price is None or max_price <= 0:
+            continue
+        if 'активен' not in status.lower():
+            continue
+
+        nat_raw = row.get('N', '').strip()
+        nat_num = re.sub(r'\.0$', '', nat_raw) if nat_raw else str(idx)
+        drug_id = f"OTC-{nat_num}"
+        if drug_id in seen_ids:
+            drug_id = f"OTC-{nat_num}-{idx}"
+        seen_ids.add(drug_id)
+
+        name, form, strength, pack_qty, pack_text = parse_otc_description(desc)
+        mah = row.get('D', '').strip() or row.get('E', '').strip()
+
+        drugs.append({
+            'id': drug_id,
+            'nhif_code': '',
+            'national_number': nat_num,
+            'atc': '',
+            'inn': inn,
+            'inn_norm': re.sub(r'\s+', ' ', inn.lower().strip()),
+            'name': name,
+            'form': form,
+            'strength': strength,
+            'strength_norm': re.sub(r'\s+', '', strength.lower()),
+            'pack_qty': pack_qty,
+            'pack_text': pack_text,
+            'mah': mah,
+            'wholesale_price': None,
+            'max_retail_price': round(max_price, 2),
+            'ceiling_price': round(max_price, 2),
+            'reimb_pct': 0,
+            'nhif_pays': 0.0,
+            'patient_copay': round(max_price, 2),
+            'price_per_unit': round(max_price / pack_qty, 4) if pack_qty and pack_qty > 0 else None,
+            'copay_per_unit': round(max_price / pack_qty, 4) if pack_qty and pack_qty > 0 else None,
+            'icd_codes': '',
+            'indications': f"Лекарство без лекарско предписание (ОТС). Рег. № {row.get('B', '')} · Решение: {row.get('G', '')}",
+            'prescription': 'Без рецепта (ОТС)',
+            'protocol': '',
+            'status': 'active',
+            'is_retail': True,
+            'is_otc': True,
+            'source_register': 'NCPR_OTC',
+        })
+    return drugs
 
 # Official shortage / export ban evidence from Заповед № РД-01-392/27.05.2026 г. на МЗ (чл. 217а, ал. 3 ЗЛПХМ / СЕСПА) & ИАЛ чл. 54
 SHORTAGE_RULES = [
@@ -223,6 +351,8 @@ SHORTAGE_RULES = [
 ]
 
 def match_shortage(drug):
+    if drug.get('is_otc'):
+        return None
     nl = drug['name'].lower()
     il = drug['inn'].lower()
     fl = drug['form'].lower()
@@ -235,29 +365,17 @@ def match_shortage(drug):
             return rule
     return None
 
-def form_bucket(form_str):
-    f = form_str.lower()
-    if any(w in f for w in ['tablet', 'capsule', 'таблет', 'капсул']):
-        return 'oral_solid'
-    if any(w in f for w in ['injection', 'infusion', 'инжекц', 'инфуз', 'syringe', 'pen']):
-        return 'injectable'
-    if any(w in f for w in ['suspension', 'syrup', 'oral solution', 'drops', 'капки', 'сироп', 'суспенз']):
-        return 'oral_liquid'
-    if any(w in f for w in ['inhalation', 'spray', 'инхалац', 'спрей']):
-        return 'inhaler'
-    if any(w in f for w in ['cream', 'gel', 'ointment', 'крем', 'гел', 'маз']):
-        return 'topical'
-    return f[:20]
-
 print('Parsing Nov 16 2026 NHIF list...')
 nov_all = load_nhif_xlsx(RAW / 'nhif_2026_11_16.xlsx')
 print('Parsing Dec 1 2026 NHIF list...')
 dec_all = load_nhif_xlsx(RAW / 'nhif_2026_12_01.xlsx')
+print('Parsing Nov 2 2026 NCPR OTC (without prescription) list...')
+otc_active = load_ncpr_otc_xlsx(RAW / 'ncpr_otc_2026_11.xlsx')
 
 nov_active = [d for d in nov_all if d['status'] == 'active']
 dec_active = [d for d in dec_all if d['status'] == 'active']
 
-# Map Dec 1 by nhif_code (or national_number) for exact diff
+# Map Dec 1 by nhif_code for exact diff
 dec_by_code = {d['id']: d for d in dec_all}
 nov_by_code = {d['id']: d for d in nov_all}
 
@@ -297,7 +415,6 @@ for d in nov_active:
                 'reimb_pct': d2['reimb_pct'],
             })
 
-# Newly added on Dec 1
 for d2 in dec_active:
     old = nov_by_code.get(d2['id'])
     if not old or old['status'] != 'active':
@@ -310,10 +427,12 @@ for d2 in dec_active:
             'reimb_pct': d2['reimb_pct'],
         })
 
-# Group active drugs by exact (inn_norm, strength_norm, form_bucket) for fair generic comparison
+# Merge active NHIF Rx + NCPR OTC
+all_active = nov_active + otc_active
+
 exact_groups = {}
 inn_groups = {}
-for d in nov_active:
+for d in all_active:
     d['form_bucket'] = form_bucket(d['form'])
     sh = match_shortage(d)
     d['shortage'] = {
@@ -326,21 +445,20 @@ for d in nov_active:
         'reason': sh['reason'],
     } if sh else None
 
-    ek = (d['inn_norm'], d['strength_norm'], d['form_bucket'])
+    ek = (d['inn_norm'], d['strength_norm'], d['form_bucket'], d['is_otc'])
     exact_groups.setdefault(ek, []).append(d)
     inn_groups.setdefault(d['inn_norm'], []).append(d)
 
 ripoffs = []
 seen_ripoff_keys = set()
 
-for d in nov_active:
-    ek = (d['inn_norm'], d['strength_norm'], d['form_bucket'])
-    peers = [p for p in exact_groups[ek] if p['price_per_unit'] is not None]
+for d in all_active:
+    ek = (d['inn_norm'], d['strength_norm'], d['form_bucket'], d['is_otc'])
+    peers = [p for p in exact_groups[ek] if p['price_per_unit'] is not None and p['pack_qty'] and p['pack_qty'] >= 4]
     d['same_inn_count'] = len(inn_groups[d['inn_norm']])
     d['exact_generic_count'] = len(exact_groups[ek])
 
     if len(peers) >= 2 and d['price_per_unit'] is not None and d['pack_qty']:
-        # Cheapest by ceiling price per unit
         cheapest_price_peer = min(peers, key=lambda x: x['price_per_unit'])
         cheapest_copay_peer = min(peers, key=lambda x: (x['copay_per_unit'] if x['copay_per_unit'] is not None else 999999))
         equiv_cheapest_price = round(cheapest_price_peer['price_per_unit'] * d['pack_qty'], 2)
@@ -357,23 +475,22 @@ for d in nov_active:
             'savings_copay': round(max(0.0, d['patient_copay'] - equiv_cheapest_copay), 2),
             'markup_ratio': round(d['price_per_unit'] / cheapest_price_peer['price_per_unit'], 2) if cheapest_price_peer['price_per_unit'] > 0 else 1.0,
         }
-        # Collect most shocking brand-vs-generic markups (same molecule + same dose + same form, retail pharmacy)
         if d['is_retail'] and cheapest_price_peer['is_retail'] and d['id'] != cheapest_price_peer['id']:
             ratio = d['cheapest_alt']['markup_ratio']
-            copay_save = d['cheapest_alt']['savings_copay']
             retail_save = d['cheapest_alt']['savings_retail']
-            if ratio >= 1.8 and retail_save >= 4.0 and ek not in seen_ripoff_keys:
-                # Pick the most expensive vs cheapest in this exact group
+            if ratio >= 1.8 and retail_save >= 3.5 and ek not in seen_ripoff_keys:
                 most_exp = max(peers, key=lambda x: x['price_per_unit'])
                 best_ratio = round(most_exp['price_per_unit'] / cheapest_price_peer['price_per_unit'], 2)
                 best_save = round(most_exp['ceiling_price'] - cheapest_price_peer['price_per_unit'] * most_exp['pack_qty'], 2)
                 best_copay_save = round(most_exp['patient_copay'] - cheapest_copay_peer['copay_per_unit'] * most_exp['pack_qty'], 2)
-                if best_ratio >= 1.8 and best_save >= 4.0:
+                # Guard against corrupted extreme outliers (>15x) from different pack units
+                if 1.8 <= best_ratio <= 15.0 and best_save >= 3.5:
                     seen_ripoff_keys.add(ek)
                     ripoffs.append({
                         'inn': most_exp['inn'],
                         'strength': most_exp['strength'],
                         'form': most_exp['form'],
+                        'is_otc': most_exp['is_otc'],
                         'expensive': {
                             'id': most_exp['id'],
                             'name': most_exp['name'],
@@ -432,14 +549,16 @@ for el in osm_raw.get('elements', []):
         'phone': tags.get('phone') or tags.get('contact:phone') or '',
     })
 
-# Prefer named pharmacies first, keep all 48 real OSM nodes
 pharmacies.sort(key=lambda x: (not x['named'], not x['is_247'], x['name']))
 
-shortage_drugs_count = sum(1 for d in nov_active if d['shortage'])
+shortage_drugs_count = sum(1 for d in all_active if d['shortage'])
 stats = {
     'dataset_effective_date': '16.11.2026',
+    'otc_effective_date': '02.11.2026',
     'next_effective_date': '01.12.2026',
-    'total_active_drugs': len(nov_active),
+    'total_active_drugs': len(all_active),
+    'total_rx_drugs': len(nov_active),
+    'total_otc_drugs': len(otc_active),
     'total_delisted_drugs': len(nov_all) - len(nov_active),
     'unique_molecules': len(inn_groups),
     'shortage_flagged_drugs': shortage_drugs_count,
@@ -454,25 +573,24 @@ stats = {
     'currency': 'EUR',
     'bgn_rate': BGN_PER_EUR,
     'sources': [
-        {'name': 'НЗОК — Списък с лекарствени продукти (в сила от 16.11.2026 г.)', 'url': 'https://www.nhif.bg/bg/medicine_food/medical-list/2026'},
+        {'name': 'НЗОК — Списък с лекарствени продукти по рецепта (в сила от 16.11.2026 г.)', 'url': 'https://www.nhif.bg/bg/medicine_food/medical-list/2026'},
+        {'name': 'НСЦРЛП — Регистър на максималните продажни цени БЕЗ рецепта / ОТС (актуализация 02.11.2026 г.)', 'url': 'https://portal.ncpr.bg/registers/pages/register/list-medicament.xhtml'},
         {'name': 'НЗОК — Изменение на ПЛС-НЗОК (в сила от 01.12.2026 г.)', 'url': 'https://www.nhif.bg/bg/medicine_food/medical-list/2026'},
         {'name': 'МЗ — Заповед № РД-01-392/27.05.2026 г. (Забрана за износ по чл. 217а ЗЛПХМ / СЕСПА)', 'url': 'https://www.mh.government.bg/bg/normativni-aktove/zapovedi-pravilnitsi-instruktsii/'},
         {'name': 'OpenStreetMap — Реални аптеки в Бургас (Overpass API)', 'url': 'https://www.openstreetmap.org/'},
     ],
 }
 
-(OUT / 'drugs.json').write_text(json.dumps(nov_active, ensure_ascii=False), encoding='utf-8')
+(OUT / 'drugs.json').write_text(json.dumps(all_active, ensure_ascii=False), encoding='utf-8')
 (OUT / 'shortages.json').write_text(json.dumps(SHORTAGE_RULES, ensure_ascii=False, indent=2), encoding='utf-8')
-(OUT / 'ripoffs.json').write_text(json.dumps(ripoffs[:40], ensure_ascii=False, indent=2), encoding='utf-8')
+(OUT / 'ripoffs.json').write_text(json.dumps(ripoffs[:50], ensure_ascii=False, indent=2), encoding='utf-8')
 (OUT / 'price_changes.json').write_text(json.dumps(price_changes, ensure_ascii=False, indent=2), encoding='utf-8')
 (OUT / 'pharmacies.json').write_text(json.dumps(pharmacies, ensure_ascii=False, indent=2), encoding='utf-8')
 (OUT / 'stats.json').write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding='utf-8')
 
-print('\n=== REAL DATASET BUILT SUCCESSFULLY ===')
+print('\n=== REAL DATASET BUILT (NHIF RX + NCPR OTC) ===')
 print(json.dumps(stats, ensure_ascii=False, indent=2))
-print('\n=== TOP 8 REAL BRAND-VS-GENERIC MARKUPS ===')
-for r in ripoffs[:8]:
-    print(f"{r['markup_ratio']}x | {r['inn']} {r['strength']}: {r['expensive']['name']} (€{r['expensive']['ceiling_price']}) vs {r['cheapest']['name']} (€{r['cheapest']['ceiling_price']}) -> Save €{r['retail_savings_eur']}")
-print('\n=== SAMPLE DEC 1 2026 CHANGES ===')
-for c in price_changes[:8]:
-    print(c['type'], c['name'], c['inn'], f"copay {c['old_copay']} -> {c['new_copay']}", f"ceiling {c['old_ceiling']} -> {c['new_ceiling']}")
+print('\n=== TOP 10 REAL MARKUPS ===')
+for r in ripoffs[:10]:
+    tag = 'ОТС' if r['is_otc'] else 'НЗОК'
+    print(f"[{tag}] {r['markup_ratio']}x | {r['inn']} {r['strength']}: {r['expensive']['name']} (€{r['expensive']['ceiling_price']}) vs {r['cheapest']['name']} (€{r['cheapest']['ceiling_price']})")
