@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ShieldAlert, FileWarning, ExternalLink } from 'lucide-react';
+import { AlertCircle, FileText, ExternalLink } from 'lucide-react';
 import { api, fmtShortPrice } from '../api';
 import type { ShortageGroup, Drug } from '../types';
 
@@ -21,83 +21,87 @@ export function ShortagesTab({ onSelectDrug, onReportShortage }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="punk-card bg-[#FF2E4C] text-white p-6 space-y-3">
-        <div className="inline-flex items-center gap-2 bg-[#111111] text-[#C8FF00] px-3 py-1 text-xs font-mono-num font-extrabold uppercase">
-          <ShieldAlert className="w-4 h-4" /> ОФИЦИАЛЕН ДОКЛАД · ЗАПОВЕД № РД-01-392/27.05.2026 + ИАЛ ЧЛ. 54
+      <section className="rounded-3xl bg-gradient-to-br from-rose-50/90 via-white to-white border border-rose-200/80 shadow-xs p-6 sm:p-8 space-y-3">
+        <div className="inline-flex items-center gap-2 rounded-full bg-white border border-rose-200 text-rose-800 px-3 py-1 text-xs font-semibold">
+          <AlertCircle className="w-3.5 h-3.5 text-rose-600" /> Заповед № РД-01-392/27.05.2026 на МЗ + Регистър ИАЛ чл. 54
         </div>
-        <h2 className="text-2xl sm:text-4xl font-extrabold">
-          Къде изчезват лекарствата? Паралелен износ и откази от складове.
+        <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
+          Лекарства с официален дефицит и забрана за износ
         </h2>
-        <p className="text-sm sm:text-base text-white/90 max-w-3xl">
-          Данните по-долу са извлечени директно от подписаната заповед на Министъра на здравеопазването (по чл. 217а, ал. 3 от ЗЛПХМ),
-          проверките на РЗИ в аптеките и регистъра на ИАЛ за преустановени продажби. СЕСПА е затворена черна кутия за обикновения пациент —
-          ние я правим публична и четима.
+        <p className="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
+          Системата СЕСПА е затворена за обикновените граждани. Тук обобщаваме данните от подписаната заповед на
+          Министъра на здравеопазването, проверките на РЗИ и уведомленията за преустановени продажби. Кликни на продукт,
+          за да видиш аналози, или подай официален сигнал до ИАЛ.
         </p>
         <a
           href="https://www.mh.government.bg/bg/normativni-aktove/zapovedi-pravilnitsi-instruktsii/"
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 text-xs font-extrabold underline text-[#FFE600]"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-900 underline underline-offset-2"
         >
-          Официален регистър на заповедите на МЗ <ExternalLink className="w-3.5 h-3.5" />
+          Отвори официалния регистър на заповедите на МЗ <ExternalLink className="w-3.5 h-3.5" />
         </a>
-      </div>
+      </section>
 
       {loading ? (
-        <div className="py-12 text-center font-bold">Зареждаме официалните групи с недостиг...</div>
+        <div className="py-12 text-center text-slate-500 font-medium">Зареждаме данните за дефицит...</div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {groups.map((g) => (
-            <div key={g.id} className="punk-card bg-white p-5 flex flex-col justify-between gap-4">
-              <div className="space-y-3">
-                <div className="flex items-start justify-between gap-2">
+            <div key={g.id} className="soft-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+              <div className="space-y-3.5">
+                <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-mono-num font-bold uppercase text-[#FF2E4C]">{g.category}</p>
-                    <h3 className="text-xl font-extrabold mt-0.5">{g.inn}</h3>
+                    <p className="text-xs font-semibold text-rose-700">{g.category}</p>
+                    <h3 className="font-display text-lg font-bold text-slate-900 mt-0.5">{g.inn}</h3>
                   </div>
                   <span
-                    className={`px-2.5 py-1 text-xs font-mono-num font-extrabold border-2 border-[#111111] shrink-0 ${
-                      g.severity === 'critical' ? 'bg-[#FF2E4C] text-white' : 'bg-[#FFE600] text-[#111111]'
+                    className={`rounded-full px-3 py-1 text-xs font-mono-num font-semibold border shrink-0 ${
+                      g.severity === 'critical'
+                        ? 'bg-rose-50 text-rose-700 border-rose-200'
+                        : 'bg-amber-50 text-amber-800 border-amber-200'
                     }`}
                   >
-                    {g.regions_affected_pct}% ОБЛАСТИ
+                    {g.regions_affected_pct}% области
                   </span>
                 </div>
 
-                {/* Progress Bar of Affected Regions */}
+                {/* Soft Progress Bar */}
                 <div>
-                  <div className="flex justify-between text-[11px] font-bold mb-1">
-                    <span>Засегната територия / недостиг (данни РЗИ/ИАЛ)</span>
-                    <span className="font-mono-num">{g.regions_affected_pct}%</span>
+                  <div className="flex justify-between text-xs text-slate-500 mb-1.5">
+                    <span>Засегнати области според РЗИ / ИАЛ</span>
+                    <span className="font-mono-num font-semibold text-slate-700">{g.regions_affected_pct}%</span>
                   </div>
-                  <div className="w-full h-3.5 bg-black/10 border-2 border-[#111111]">
+                  <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
                     <div
-                      className="h-full bg-[#FF2E4C]"
+                      className={`h-full rounded-full ${g.severity === 'critical' ? 'bg-rose-500' : 'bg-amber-400'}`}
                       style={{ width: `${Math.min(100, g.regions_affected_pct)}%` }}
                     />
                   </div>
                 </div>
 
-                <p className="text-sm font-bold">{g.status_bg}</p>
-                <p className="text-xs text-black/75">{g.reason}</p>
-                <p className="text-xs font-mono-num bg-[#F6F4EC] border border-[#111111] p-2">
-                  <strong>Констатация:</strong> {g.pharmacies_affected}
-                </p>
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-slate-800">{g.status_bg}</p>
+                  <p className="text-xs text-slate-600 leading-relaxed">{g.reason}</p>
+                </div>
 
-                {/* Matching Active NHIF Drugs */}
+                <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3 text-xs text-slate-700">
+                  <strong className="text-slate-900">Официална констатация:</strong> {g.pharmacies_affected}
+                </div>
+
                 {g.drugs.length > 0 && (
-                  <div className="space-y-1.5 pt-1">
-                    <p className="text-xs font-extrabold uppercase opacity-70">
-                      Засегнати продукти в активния списък на НЗОК ({g.drugs.length}):
+                  <div className="space-y-2 pt-1">
+                    <p className="text-xs font-semibold text-slate-500">
+                      Засегнати продукти в НЗОК ({g.drugs.length}):
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {g.drugs.map((d) => (
                         <button
                           key={d.id}
                           onClick={() => onSelectDrug(d.id)}
-                          className="text-xs font-bold px-2.5 py-1 border-2 border-[#111111] bg-[#F6F4EC] hover:bg-[#C8FF00] transition cursor-pointer"
+                          className="text-xs font-medium px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:border-teal-400 hover:bg-teal-50/70 text-slate-700 transition cursor-pointer"
                         >
-                          {d.name} ({d.strength}) · {fmtShortPrice(d.ceiling_price)}
+                          {d.name} ({d.strength}) · <span className="font-mono-num">{fmtShortPrice(d.ceiling_price)}</span>
                         </button>
                       ))}
                     </div>
@@ -105,14 +109,14 @@ export function ShortagesTab({ onSelectDrug, onReportShortage }: Props) {
                 )}
               </div>
 
-              <div className="pt-3 border-t-2 border-black/15 flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-mono-num opacity-65">{g.order_ref}</span>
+              <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] text-slate-400">{g.order_ref}</span>
                 {g.drugs[0] && (
                   <button
                     onClick={() => onReportShortage(g.drugs[0])}
-                    className="punk-btn bg-[#111111] text-[#C8FF00] px-3 py-1.5 text-xs font-extrabold flex items-center gap-1.5"
+                    className="soft-btn bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5"
                   >
-                    <FileWarning className="w-3.5 h-3.5" /> Подай сигнал до ИАЛ
+                    <FileText className="w-3.5 h-3.5" /> Подай сигнал до ИАЛ
                   </button>
                 )}
               </div>

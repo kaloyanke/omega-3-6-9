@@ -1,5 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Calculator, FileWarning, Copy, Mail, Printer, CheckCircle2, AlertOctagon, Search } from 'lucide-react';
+import {
+  ReceiptText,
+  FileText,
+  Copy,
+  Mail,
+  Printer,
+  CheckCircle2,
+  AlertOctagon,
+  Search,
+  Lock,
+} from 'lucide-react';
 import { api, fmtPrice, fmtShortPrice } from '../api';
 import type { Drug, PriceCheckResult, ComplaintResult } from '../types';
 
@@ -18,19 +28,16 @@ export function CheckerComplaintTab({
   onSelectDrugModal,
   onComplaintGenerated,
 }: Props) {
-  // Drug picker
   const [searchQ, setSearchQ] = useState(initialDrug?.name || '');
   const [suggestions, setSuggestions] = useState<Drug[]>([]);
   const [selectedDrug, setSelectedDrug] = useState<Drug | null>(initialDrug);
 
-  // Price checker state
   const [paidPrice, setPaidPrice] = useState('');
   const [currency, setCurrency] = useState<'EUR' | 'BGN'>('EUR');
   const [withNhif, setWithNhif] = useState(false);
   const [checkResult, setCheckResult] = useState<PriceCheckResult | null>(null);
   const [checkErr, setCheckErr] = useState('');
 
-  // Complaint generator state
   const [complaintType, setComplaintType] = useState<'overcharge' | 'shortage' | 'delisting'>(initialMode);
   const [pharmacyName, setPharmacyName] = useState('');
   const [pharmacyCity, setPharmacyCity] = useState('Бургас');
@@ -63,7 +70,7 @@ export function CheckerComplaintTab({
     e.preventDefault();
     setCheckErr('');
     if (!selectedDrug) {
-      setCheckErr('Първо избери лекарство от списъка.');
+      setCheckErr('Първо избери лекарство от Стъпка 1.');
       return;
     }
     try {
@@ -108,38 +115,38 @@ export function CheckerComplaintTab({
   }
 
   return (
-    <div className="space-y-8">
-      {/* Shared Drug Picker */}
-      <section className="punk-card bg-[#111111] text-white p-6 space-y-4 no-print">
-        <h2 className="text-2xl sm:text-3xl font-extrabold">
-          „Прецакаха ли те в аптеката?“ + Генератор на законен сигнал
-        </h2>
-        <p className="text-sm text-white/80">
-          Всяко лекарство по лекарско предписание има <strong>законов таван на цената (чл. 261а ЗЛПХМ)</strong>.
-          Аптека няма право да те таксува и 1 цент над него. Провери касовия си бон и за 10 секунди генерирай сигнал до КЗП, ИАЛ или МЗ.
-        </p>
+    <div className="space-y-6">
+      {/* Step 1: Guided Drug Selection */}
+      <section className="rounded-3xl bg-white border border-slate-200/90 shadow-xs p-6 sm:p-8 space-y-4 no-print">
+        <div className="space-y-1.5">
+          <span className="inline-block rounded-full bg-teal-50 border border-teal-200 text-teal-800 px-3 py-0.5 text-xs font-semibold">
+            Стъпка 1 от 2 · Избери лекарството
+          </span>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
+            Провери касовия бон и подай официален сигнал
+          </h2>
+          <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
+            Аптеките нямат право да продават лекарства по рецепта над пределната цена по <strong>чл. 261а ЗЛПХМ</strong>.
+            Избери лекарството по-долу, провери дали има надценка и при нужда генерирай готов законен сигнал.
+          </p>
+        </div>
 
         <div className="relative max-w-2xl">
-          <label className="block text-xs font-mono-num uppercase text-[#C8FF00] mb-1">
-            Стъпка 1: Избери лекарството от официалния регистър (2 227 продукта)
-          </label>
-          <div className="relative">
-            <Search className="w-5 h-5 text-[#111111] absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQ}
-              onChange={(e) => {
-                setSearchQ(e.target.value);
-                if (selectedDrug && e.target.value !== selectedDrug.name) {
-                  setSelectedDrug(null);
-                }
-              }}
-              placeholder="Напиши име (напр. Bioprazol, Eliquis, Prolia, Concor, Carsil)..."
-              className="w-full bg-white text-[#111111] font-bold pl-10 pr-4 py-3 border-2 border-[#C8FF00]"
-            />
-          </div>
+          <Search className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQ}
+            onChange={(e) => {
+              setSearchQ(e.target.value);
+              if (selectedDrug && e.target.value !== selectedDrug.name) {
+                setSelectedDrug(null);
+              }
+            }}
+            placeholder="Напиши име на лекарство (напр. Bioprazol, Eliquis, Prolia, Concor)..."
+            className="w-full rounded-2xl bg-slate-50 focus:bg-white text-slate-900 font-medium pl-11 pr-4 py-3.5 border border-slate-300 focus:border-teal-600 focus:ring-4 focus:ring-teal-500/15 focus:outline-none transition"
+          />
           {suggestions.length > 0 && (
-            <div className="absolute z-20 left-0 right-0 mt-1 bg-white text-[#111111] border-3 border-[#111111] shadow-xl max-h-64 overflow-y-auto">
+            <div className="absolute z-20 left-0 right-0 mt-1.5 rounded-2xl bg-white text-slate-900 border border-slate-200 shadow-xl max-h-64 overflow-y-auto divide-y divide-slate-100">
               {suggestions.map((s) => (
                 <button
                   key={s.id}
@@ -150,15 +157,16 @@ export function CheckerComplaintTab({
                     setSuggestions([]);
                     setCheckResult(null);
                   }}
-                  className="w-full text-left px-3 py-2.5 border-b border-black/15 hover:bg-[#C8FF00] flex justify-between gap-2 text-sm cursor-pointer"
+                  className="w-full text-left px-4 py-3 hover:bg-teal-50/70 flex justify-between gap-2 text-sm cursor-pointer transition"
                 >
                   <div>
-                    <strong>{s.name}</strong> <span className="opacity-75">({s.strength}, {s.pack_text})</span>
-                    <div className="text-xs opacity-65">INN: {s.inn}</div>
+                    <strong className="text-slate-900">{s.name}</strong>{' '}
+                    <span className="text-slate-500">({s.strength}, {s.pack_text})</span>
+                    <div className="text-xs text-slate-400">INN: {s.inn}</div>
                   </div>
-                  <div className="font-mono-num font-bold text-right shrink-0">
-                    <div>Таван: {fmtShortPrice(s.ceiling_price)}</div>
-                    <div className="text-xs opacity-70">НЗОК: {fmtShortPrice(s.patient_copay)}</div>
+                  <div className="font-mono-num text-right shrink-0 text-xs">
+                    <div className="font-semibold text-slate-800">Таван: {fmtShortPrice(s.ceiling_price)}</div>
+                    <div className="text-teal-700">НЗОК: {fmtShortPrice(s.patient_copay)}</div>
                   </div>
                 </button>
               ))}
@@ -167,18 +175,20 @@ export function CheckerComplaintTab({
         </div>
 
         {selectedDrug && (
-          <div className="bg-[#C8FF00] text-[#111111] border-2 border-white p-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+          <div className="rounded-2xl bg-teal-50 border border-teal-200 p-4 flex flex-wrap items-center justify-between gap-3 text-sm">
             <div>
-              <strong>Избрано: {selectedDrug.name}</strong> ({selectedDrug.strength}, {selectedDrug.pack_text}) · INN: {selectedDrug.inn}
-              <div className="font-mono-num text-xs mt-0.5">
+              <p className="font-semibold text-teal-950">
+                Избрано: {selectedDrug.name} ({selectedDrug.strength}, {selectedDrug.pack_text})
+              </p>
+              <p className="font-mono-num text-xs text-teal-800 mt-0.5">
                 Законов таван: <strong>{fmtPrice(selectedDrug.ceiling_price, showBgn)}</strong> · Макс. доплащане по НЗОК:{' '}
                 <strong>{fmtPrice(selectedDrug.patient_copay, showBgn)}</strong>
-              </div>
+              </p>
             </div>
             <button
               type="button"
               onClick={() => onSelectDrugModal(selectedDrug.id)}
-              className="underline font-extrabold text-xs cursor-pointer"
+              className="text-xs font-semibold text-teal-800 underline underline-offset-2 cursor-pointer"
             >
               Виж по-евтини генерици →
             </button>
@@ -186,17 +196,21 @@ export function CheckerComplaintTab({
         )}
       </section>
 
+      {/* Step 2: Two Clear Side-by-Side Tools */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Left: Price Overcharge Checker */}
-        <section className="punk-card bg-white p-5 space-y-4 no-print">
-          <h3 className="text-xl font-extrabold flex items-center gap-2">
-            <Calculator className="w-5 h-5" /> Стъпка 2А: Провери цената от касовия бон
-          </h3>
+        {/* 2A: Price Overcharge Checker */}
+        <section className="soft-card p-6 space-y-5 no-print">
+          <div className="space-y-1">
+            <span className="text-xs font-semibold text-amber-700">Стъпка 2А · Проверка на цена</span>
+            <h3 className="font-display text-lg font-bold text-slate-900 flex items-center gap-2">
+              <ReceiptText className="w-5 h-5 text-amber-600" /> Сравни с касовия бон
+            </h3>
+          </div>
 
           <form onSubmit={handleCheckPrice} className="space-y-4">
-            <div className="flex gap-2">
+            <div className="flex gap-2.5">
               <div className="flex-1">
-                <label className="block text-xs font-bold uppercase mb-1">Платена / поискана цена</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1.5">Платена / поискана цена</label>
                 <input
                   type="number"
                   step="0.01"
@@ -205,15 +219,15 @@ export function CheckerComplaintTab({
                   value={paidPrice}
                   onChange={(e) => setPaidPrice(e.target.value)}
                   placeholder="напр. 25.50"
-                  className="w-full border-2 border-[#111111] px-3 py-2.5 font-mono-num font-bold text-lg"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-mono-num font-semibold text-base bg-white"
                 />
               </div>
               <div className="w-28">
-                <label className="block text-xs font-bold uppercase mb-1">Валута</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1.5">Валута</label>
                 <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value as 'EUR' | 'BGN')}
-                  className="w-full border-2 border-[#111111] px-2 py-2.5 font-mono-num font-bold text-lg bg-white"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-mono-num font-semibold text-base bg-white"
                 >
                   <option value="EUR">€ EUR</option>
                   <option value="BGN">лв. BGN</option>
@@ -221,21 +235,21 @@ export function CheckerComplaintTab({
               </div>
             </div>
 
-            <label className="flex items-center gap-2.5 text-sm font-bold cursor-pointer bg-[#F6F4EC] border-2 border-[#111111] p-3">
+            <label className="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer rounded-xl bg-slate-50 border border-slate-200 p-3.5">
               <input
                 type="checkbox"
                 checked={withNhif}
                 onChange={(e) => setWithNhif(e.target.checked)}
-                className="w-5 h-5 accent-[#111111]"
+                className="w-4 h-4 mt-0.5 accent-teal-700 rounded"
               />
-              Купено с рецепта по НЗОК (сравни с макс. доплащане вместо пълния таван)
+              <span>Купено с рецепта по НЗОК (сравни с макс. доплащане вместо с пълната цена)</span>
             </label>
 
-            {checkErr && <p className="text-sm font-bold text-[#FF2E4C]">{checkErr}</p>}
+            {checkErr && <p className="text-xs font-medium text-rose-600">{checkErr}</p>}
 
             <button
               type="submit"
-              className="punk-btn w-full bg-[#FFE600] text-[#111111] py-3 font-extrabold text-base uppercase"
+              className="soft-btn w-full bg-teal-700 hover:bg-teal-800 text-white py-3 font-semibold text-sm shadow-xs"
             >
               Провери за незаконна надценка
             </button>
@@ -243,51 +257,52 @@ export function CheckerComplaintTab({
 
           {checkResult && (
             <div
-              className={`punk-card p-4 space-y-2 ${
+              className={`rounded-2xl border p-4 space-y-2.5 ${
                 checkResult.verdict === 'ILLEGAL_OVERCHARGE'
-                  ? 'bg-[#FF2E4C] text-white'
-                  : 'bg-[#C8FF00] text-[#111111]'
+                  ? 'bg-rose-50 border-rose-200 text-rose-950'
+                  : 'bg-emerald-50 border-emerald-200 text-emerald-950'
               }`}
             >
               <div className="flex items-start gap-3">
                 {checkResult.verdict === 'ILLEGAL_OVERCHARGE' ? (
-                  <AlertOctagon className="w-7 h-7 shrink-0" />
+                  <AlertOctagon className="w-6 h-6 text-rose-600 shrink-0 mt-0.5" />
                 ) : (
-                  <CheckCircle2 className="w-7 h-7 shrink-0" />
+                  <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
                 )}
                 <div>
-                  <h4 className="text-lg font-extrabold uppercase">
+                  <h4 className="font-bold text-base">
                     {checkResult.verdict === 'ILLEGAL_OVERCHARGE'
-                      ? `НЕЗАКОННА НАДЦЕНКА! (+${checkResult.overcharge_eur.toFixed(2)} € / +${checkResult.overcharge_pct}%)`
+                      ? `Установена надценка над тавана: +${checkResult.overcharge_eur.toFixed(2)} € (+${checkResult.overcharge_pct}%)`
                       : checkResult.verdict === 'BELOW_CAP'
-                      ? 'ЦЕНАТА Е ПОД ЗАКОНОВИЯ ТАВАН (В НОРМА)'
-                      : 'ТОЧНО НА ЗАКОНОВИЯ ТАВАН (В НОРМА)'}
+                      ? 'Цената е под законовия таван (в норма)'
+                      : 'Цената е точно на законовия таван (в норма)'}
                   </h4>
-                  <p className="text-sm mt-1">
+                  <p className="text-xs sm:text-sm mt-1 opacity-90">
                     Платено: <strong className="font-mono-num">{fmtPrice(checkResult.paid_eur, showBgn)}</strong> ·
-                    Законов максимум: <strong className="font-mono-num">{fmtPrice(checkResult.legal_cap_eur, showBgn)}</strong>
+                    Законов таван:{' '}
+                    <strong className="font-mono-num">{fmtPrice(checkResult.legal_cap_eur, showBgn)}</strong>
                   </p>
                   {checkResult.verdict === 'ILLEGAL_OVERCHARGE' && (
-                    <p className="text-xs mt-2 bg-black/25 p-2 font-semibold">
-                      Нарушение на чл. 261а, ал. 1 от ЗЛПХМ! Запазете касовия бон и натиснете бутона вдясно, за да
-                      генерирате готов сигнал до КЗП и НСЦРЛП.
+                    <p className="text-xs mt-2 bg-white/70 rounded-xl p-2.5 text-rose-900">
+                      Нарушение на чл. 261а, ал. 1 от ЗЛПХМ. Запази касовия бон и използвай формата вдясно, за да
+                      генерираш готов сигнал до КЗП и НСЦРЛП.
                     </p>
                   )}
                 </div>
               </div>
 
               {checkResult.cheaper_alternatives.length > 0 && (
-                <div className="pt-2 border-t border-black/20 text-xs">
-                  <p className="font-extrabold mb-1">По-евтини алтернативи със същата молекула ({checkResult.drug.inn}):</p>
+                <div className="pt-2 border-t border-black/10 text-xs">
+                  <p className="font-semibold mb-1.5">По-евтини аналози със същата молекула ({checkResult.drug.inn}):</p>
                   <div className="flex flex-wrap gap-1.5">
                     {checkResult.cheaper_alternatives.slice(0, 3).map((a) => (
                       <button
                         key={a.id}
                         type="button"
                         onClick={() => onSelectDrugModal(a.id)}
-                        className="bg-white text-[#111111] border border-[#111111] px-2 py-1 font-bold cursor-pointer"
+                        className="rounded-lg bg-white text-slate-800 border border-slate-200 px-2.5 py-1 font-medium hover:border-teal-400 cursor-pointer"
                       >
-                        {a.name}: {fmtShortPrice(a.ceiling_price)}
+                        {a.name}: <span className="font-mono-num">{fmtShortPrice(a.ceiling_price)}</span>
                       </button>
                     ))}
                   </div>
@@ -297,16 +312,19 @@ export function CheckerComplaintTab({
           )}
         </section>
 
-        {/* Right: Official Complaint Generator */}
-        <section className="punk-card bg-white p-5 space-y-4 no-print">
-          <h3 className="text-xl font-extrabold flex items-center gap-2">
-            <FileWarning className="w-5 h-5 text-[#FF2E4C]" /> Стъпка 2Б: Генерирай официален сигнал
-          </h3>
+        {/* 2B: Official Complaint Generator */}
+        <section className="soft-card p-6 space-y-5 no-print">
+          <div className="space-y-1">
+            <span className="text-xs font-semibold text-rose-700">Стъпка 2Б · Официален документ</span>
+            <h3 className="font-display text-lg font-bold text-slate-900 flex items-center gap-2">
+              <FileText className="w-5 h-5 text-rose-600" /> Генерирай сигнал до институция
+            </h3>
+          </div>
 
-          <form onSubmit={handleGenerateComplaint} className="space-y-3">
+          <form onSubmit={handleGenerateComplaint} className="space-y-3.5">
             <div>
-              <label className="block text-xs font-bold uppercase mb-1">За какво сигнализираш?</label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <label className="block text-xs font-medium text-slate-600 mb-1.5">Причина за сигнала</label>
+              <div className="grid grid-cols-3 gap-2">
                 {[
                   { id: 'overcharge', label: 'Надценка → КЗП' },
                   { id: 'shortage', label: 'Липса → ИАЛ' },
@@ -316,8 +334,10 @@ export function CheckerComplaintTab({
                     key={opt.id}
                     type="button"
                     onClick={() => setComplaintType(opt.id as typeof complaintType)}
-                    className={`border-2 border-[#111111] py-2 px-2 text-xs font-extrabold cursor-pointer ${
-                      complaintType === opt.id ? 'bg-[#111111] text-[#C8FF00]' : 'bg-[#F6F4EC]'
+                    className={`soft-btn border py-2 px-2 text-xs font-semibold ${
+                      complaintType === opt.id
+                        ? 'bg-slate-900 text-white border-slate-900'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                     }`}
                   >
                     {opt.label}
@@ -328,110 +348,112 @@ export function CheckerComplaintTab({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold uppercase mb-1">Аптека (име и улица)</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">Аптека (име и адрес)</label>
                 <input
                   type="text"
                   value={pharmacyName}
                   onChange={(e) => setPharmacyName(e.target.value)}
                   placeholder="напр. Аптека Ирис, ул. Александровска"
-                  className="w-full border-2 border-[#111111] px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase mb-1">Град</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">Град</label>
                 <input
                   type="text"
                   value={pharmacyCity}
                   onChange={(e) => setPharmacyCity(e.target.value)}
-                  className="w-full border-2 border-[#111111] px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold uppercase mb-1">Трите ти имена (за АПК)</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">Трите ти имена (изисква се по АПК)</label>
                 <input
                   type="text"
                   value={citizenName}
                   onChange={(e) => setCitizenName(e.target.value)}
-                  placeholder="Оставете празно за шаблон"
-                  className="w-full border-2 border-[#111111] px-3 py-2 text-sm"
+                  placeholder="Остави празно за шаблон"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase mb-1">Телефон / имейл</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">Телефон / имейл за отговор</label>
                 <input
                   type="text"
                   value={citizenContact}
                   onChange={(e) => setCitizenContact(e.target.value)}
                   placeholder="Не се записва на сървъра"
-                  className="w-full border-2 border-[#111111] px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase mb-1">Допълнителни детайли (по желание)</label>
+              <label className="block text-xs font-medium text-slate-600 mb-1">Допълнителни детайли (по желание)</label>
               <textarea
                 rows={2}
                 value={extraDetails}
                 onChange={(e) => setExtraDetails(e.target.value)}
                 placeholder="напр. Фармацевтът потвърди, че складът отказва доставка от 3 седмици..."
-                className="w-full border-2 border-[#111111] px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
               />
             </div>
 
             <button
               type="submit"
-              className="punk-btn w-full bg-[#FF2E4C] text-white py-3 font-extrabold text-base uppercase"
+              className="soft-btn w-full bg-rose-600 hover:bg-rose-700 text-white py-3 font-semibold text-sm shadow-xs"
             >
-              Генерирай законен документ
+              Генерирай готов сигнал
             </button>
-            <p className="text-[11px] opacity-70">
-              🔒 Privacy-first: Личните ти данни НЕ се записват в базата данни — текстът се генерира директно за теб.
+
+            <p className="text-[11px] text-slate-500 flex items-center gap-1.5">
+              <Lock className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+              Личните ти данни не се записват в базата данни — текстът се генерира само за теб.
             </p>
           </form>
         </section>
       </div>
 
-      {/* Generated Legal Document Output */}
+      {/* Generated Document Output */}
       {complaint && (
-        <section className="punk-card print-only-box bg-white p-6 space-y-4">
+        <section className="soft-card print-only-box p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 no-print">
             <div>
-              <p className="text-xs font-mono-num font-extrabold uppercase text-[#FF2E4C]">
-                АДРЕСИРАНО ДО: {complaint.authority.name} ({complaint.authority.email})
+              <p className="text-xs font-semibold text-teal-700">
+                Адресирано до: {complaint.authority.name} ({complaint.authority.email})
               </p>
-              <h3 className="text-xl font-extrabold">{complaint.subject}</h3>
+              <h3 className="font-display text-lg font-bold text-slate-900 mt-0.5">{complaint.subject}</h3>
             </div>
             <div className="flex flex-wrap gap-2">
               <button
                 onClick={handleCopy}
-                className="punk-btn bg-[#C8FF00] text-[#111111] px-3.5 py-2 text-xs font-extrabold flex items-center gap-1.5"
+                className="soft-btn bg-teal-700 hover:bg-teal-800 text-white px-3.5 py-2 text-xs font-semibold inline-flex items-center gap-1.5"
               >
-                <Copy className="w-4 h-4" /> {copied ? 'Копирано!' : 'Копирай текста'}
+                <Copy className="w-3.5 h-3.5" /> {copied ? 'Копирано!' : 'Копирай текста'}
               </button>
               <a
                 href={complaint.mailtoUrl}
-                className="punk-btn bg-[#111111] text-white px-3.5 py-2 text-xs font-extrabold flex items-center gap-1.5"
+                className="soft-btn bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 text-xs font-semibold inline-flex items-center gap-1.5"
               >
-                <Mail className="w-4 h-4" /> Отвори в Email
+                <Mail className="w-3.5 h-3.5" /> Отвори в Email
               </a>
               <button
                 onClick={() => window.print()}
-                className="punk-btn bg-[#FFE600] text-[#111111] px-3.5 py-2 text-xs font-extrabold flex items-center gap-1.5"
+                className="soft-btn bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-3.5 py-2 text-xs font-semibold inline-flex items-center gap-1.5"
               >
-                <Printer className="w-4 h-4" /> Принтирай / PDF
+                <Printer className="w-3.5 h-3.5" /> Принтирай / PDF
               </button>
             </div>
           </div>
 
-          <div className="bg-[#FFE600]/45 border-2 border-[#111111] p-3 text-xs font-bold no-print">
-            ⚖️ {complaint.legalTip}
+          <div className="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900 no-print">
+            <strong>Полезно:</strong> {complaint.legalTip}
           </div>
 
-          <pre className="whitespace-pre-wrap font-mono-num text-xs sm:text-sm bg-[#F6F4EC] border-2 border-[#111111] p-4 leading-relaxed overflow-x-auto">
+          <pre className="whitespace-pre-wrap font-mono-num text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-2xl p-5 leading-relaxed overflow-x-auto text-slate-800">
             {complaint.body}
           </pre>
         </section>

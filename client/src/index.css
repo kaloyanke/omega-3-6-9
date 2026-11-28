@@ -3,69 +3,71 @@
 
 @layer base {
   :root {
-    --ink: #111111;
-    --paper: #f6f4ec;
-    --lime: #c8ff00;
-    --red: #ff2e4c;
-    --yellow: #ffe600;
-    --cyan: #00e5ff;
+    --surface-page: #f7f9fa;
+    --surface-card: #ffffff;
+    --surface-subtle: #f1f5f9;
+    --border-soft: #e2e8f0;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --accent-primary: #0f766e;
+    --accent-soft: #f0fdfa;
   }
 
   html {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: var(--paper);
-    color: var(--ink);
+    background-color: var(--surface-page);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
   }
 
   html.elder-mode {
-    font-size: 19px;
+    font-size: 18.5px;
   }
 
   h1, h2, h3, .font-display {
-    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.02em;
   }
 
   .font-mono-num {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
     font-variant-numeric: tabular-nums;
   }
 }
 
-.punk-card {
-  background: #ffffff;
-  border: 2.5px solid #111111;
-  box-shadow: 4px 4px 0px #111111;
+.soft-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
 }
 
-.punk-card-hover {
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+.soft-card-interactive {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
-.punk-card-hover:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0px #111111;
+.soft-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: #99f6e4;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
 }
 
-.punk-btn {
-  border: 2.5px solid #111111;
-  box-shadow: 3px 3px 0px #111111;
-  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.1s ease;
+.soft-btn {
+  border-radius: 0.75rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
   cursor: pointer;
 }
 
-.punk-btn:hover {
-  transform: translate(-1.5px, -1.5px);
-  box-shadow: 4.5px 4.5px 0px #111111;
+.soft-btn:active {
+  transform: scale(0.985);
 }
 
-.punk-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0px #111111;
-}
-
-.punk-dots {
-  background-image: radial-gradient(#111111 1px, transparent 1px);
-  background-size: 18px 18px;
+.soft-btn:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 2px;
 }
 
 .leaflet-container {
@@ -81,7 +83,7 @@
     background: #ffffff !important;
   }
   .print-only-box {
-    border: 1px solid #000 !important;
+    border: 1px solid #cbd5e1 !important;
     box-shadow: none !important;
   }
 }

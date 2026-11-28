@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Flame, ArrowRight, Search } from 'lucide-react';
+import { Scale, ArrowRight, Search } from 'lucide-react';
 import { api, fmtPrice, fmtShortPrice } from '../api';
 import type { RipoffPair } from '../types';
 
@@ -31,105 +31,111 @@ export function RipoffsTab({ showBgn, onSelectDrug }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="punk-card bg-[#111111] text-white p-6 space-y-3">
-        <div className="inline-flex items-center gap-2 bg-[#C8FF00] text-[#111111] px-3 py-1 text-xs font-extrabold uppercase">
-          <Flame className="w-4 h-4" /> СТЕНА НА НАДЦЕНКИТЕ · 100% ИДЕНТИЧНА МОЛЕКУЛА И ДОЗА
+      {/* Calm Explanatory Header */}
+      <section className="rounded-3xl bg-white border border-slate-200/90 shadow-xs p-6 sm:p-8 space-y-4">
+        <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-1 text-xs font-semibold">
+          <Scale className="w-3.5 h-3.5" /> Сравнение на идентична молекула и доза (НЗОК 16.11.2026)
         </div>
-        <h2 className="text-2xl sm:text-4xl font-extrabold">
-          Защо плащаш до 6.48× повече за същото хапче?
+        <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
+          Къде плащаш най-много само за марката?
         </h2>
-        <p className="text-sm sm:text-base text-white/80 max-w-3xl">
-          Всички двойки по-долу са изчислени директно от официалния Позитивен лекарствен списък на НЗОК (16.11.2026 г.) —
-          сравняваме <strong>само продукти с абсолютно еднакво активно вещество (INN), еднаква доза и еднаква форма</strong>,
-          нормирани за цена на 1 таблетка/капсула.
+        <p className="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
+          Всяка карта сравнява <strong>най-скъпото</strong> и <strong>най-евтиното</strong> лекарство с абсолютно
+          същото активно вещество (INN), доза и форма, нормирано за 1 таблетка/капсула. Кликни на лекарство, за да
+          видиш всички междинни варианти.
         </p>
 
-        <div className="relative max-w-md pt-2">
-          <Search className="w-4 h-4 text-[#111111] absolute left-3 top-1/2 translate-y-[-25%]" />
+        <div className="relative max-w-md pt-1">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Филтрирай по молекула или име (напр. Escitalopram)..."
-            className="w-full bg-white text-[#111111] font-bold text-sm pl-9 pr-3 py-2.5 border-2 border-[#C8FF00]"
+            className="w-full rounded-xl bg-slate-50 focus:bg-white text-slate-900 text-sm pl-10 pr-4 py-2.5 border border-slate-200 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 focus:outline-none transition"
           />
         </div>
-      </div>
+      </section>
 
       {loading ? (
-        <div className="py-12 text-center font-bold">Изчисляваме разликите в цените...</div>
+        <div className="py-12 text-center text-slate-500 font-medium">Изчисляваме ценовите разлики...</div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {items.map((r, idx) => {
-            const cheapWidthPct = Math.max(10, Math.round((1 / r.markup_ratio) * 100));
+            const cheapWidthPct = Math.max(12, Math.round((1 / r.markup_ratio) * 100));
             const yearlySavings = r.retail_savings_eur * 12;
             return (
-              <div key={`${r.expensive.id}-${r.cheapest.id}`} className="punk-card bg-white p-5 space-y-4">
+              <div key={`${r.expensive.id}-${r.cheapest.id}`} className="soft-card p-5 sm:p-6 space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="font-mono-num text-xs font-bold uppercase text-black/60">
+                    <p className="text-xs font-semibold text-teal-700">
                       #{idx + 1} · {r.inn} · {r.strength}
                     </p>
-                    <p className="text-xs text-black/55">{r.form} · {r.alternatives_count} варианта в НЗОК</p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {r.form} · {r.alternatives_count} варианта в НЗОК
+                    </p>
                   </div>
-                  <span className="bg-[#FF2E4C] text-white font-mono-num font-extrabold text-lg px-3 py-1 border-2 border-[#111111] shrink-0">
+                  <span className="rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-mono-num font-bold text-base px-3 py-1 shrink-0">
                     {r.markup_ratio}×
                   </span>
                 </div>
 
-                {/* Visual Bar Comparison */}
+                {/* Soft Progress Comparison */}
                 <div className="space-y-3">
-                  {/* Expensive */}
-                  <div
-                    onClick={() => onSelectDrug(r.expensive.id)}
-                    className="cursor-pointer group"
-                  >
-                    <div className="flex justify-between text-sm font-extrabold">
-                      <span className="group-hover:underline">💸 {r.expensive.name} (x{r.expensive.pack_qty})</span>
-                      <span className="font-mono-num text-[#FF2E4C]">{fmtPrice(r.expensive.ceiling_price, showBgn)}</span>
-                    </div>
-                    <div className="w-full h-5 bg-[#FF2E4C] border-2 border-[#111111] mt-1 flex items-center px-2">
-                      <span className="text-[10px] font-mono-num font-bold text-white truncate">
-                        {r.expensive.price_per_unit.toFixed(3)} € / бр. · {r.expensive.mah}
+                  <div onClick={() => onSelectDrug(r.expensive.id)} className="cursor-pointer group space-y-1">
+                    <div className="flex justify-between text-sm">
+                      <span className="font-semibold text-slate-800 group-hover:text-teal-700 transition">
+                        {r.expensive.name}{' '}
+                        <span className="text-slate-400 font-normal">(x{r.expensive.pack_qty})</span>
+                      </span>
+                      <span className="font-mono-num font-bold text-rose-700">
+                        {fmtPrice(r.expensive.ceiling_price, showBgn)}
                       </span>
                     </div>
+                    <div className="w-full h-2.5 rounded-full bg-rose-100 overflow-hidden">
+                      <div className="h-full w-full rounded-full bg-rose-400" />
+                    </div>
+                    <p className="text-[11px] font-mono-num text-slate-400 truncate">
+                      {r.expensive.price_per_unit.toFixed(3)} € / бр. · {r.expensive.mah}
+                    </p>
                   </div>
 
-                  {/* Cheapest */}
-                  <div
-                    onClick={() => onSelectDrug(r.cheapest.id)}
-                    className="cursor-pointer group"
-                  >
-                    <div className="flex justify-between text-sm font-extrabold">
-                      <span className="group-hover:underline">✅ {r.cheapest.name} (x{r.cheapest.pack_qty})</span>
-                      <span className="font-mono-num text-[#111111]">{fmtPrice(r.cheapest.ceiling_price, showBgn)}</span>
-                    </div>
-                    <div className="w-full h-5 bg-black/10 border-2 border-[#111111] mt-1 relative overflow-hidden">
-                      <div
-                        className="h-full bg-[#C8FF00] border-r-2 border-[#111111]"
-                        style={{ width: `${cheapWidthPct}%` }}
-                      />
-                      <span className="absolute inset-0 flex items-center px-2 text-[10px] font-mono-num font-extrabold text-[#111111] truncate">
-                        {r.cheapest.price_per_unit.toFixed(3)} € / бр. · {r.cheapest.mah}
+                  <div onClick={() => onSelectDrug(r.cheapest.id)} className="cursor-pointer group space-y-1">
+                    <div className="flex justify-between text-sm">
+                      <span className="font-semibold text-slate-900 group-hover:text-teal-700 transition">
+                        {r.cheapest.name}{' '}
+                        <span className="text-slate-400 font-normal">(x{r.cheapest.pack_qty})</span>
+                      </span>
+                      <span className="font-mono-num font-bold text-emerald-700">
+                        {fmtPrice(r.cheapest.ceiling_price, showBgn)}
                       </span>
                     </div>
+                    <div className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-emerald-500"
+                        style={{ width: `${cheapWidthPct}%` }}
+                      />
+                    </div>
+                    <p className="text-[11px] font-mono-num text-slate-400 truncate">
+                      {r.cheapest.price_per_unit.toFixed(3)} € / бр. · {r.cheapest.mah}
+                    </p>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t-2 border-black/15">
-                  <div className="text-xs font-bold">
-                    <span className="bg-[#C8FF00] border border-[#111111] px-2 py-0.5 font-mono-num font-extrabold">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+                  <div className="text-xs flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-0.5 font-mono-num font-semibold">
                       Спестяваш {fmtShortPrice(r.retail_savings_eur)} / кутия
-                    </span>{' '}
-                    <span className="opacity-75 font-mono-num">
-                      (≈ {fmtPrice(yearlySavings, showBgn)} / год.)
+                    </span>
+                    <span className="text-slate-500 font-mono-num">
+                      ≈ {fmtPrice(yearlySavings, showBgn)} / год.
                     </span>
                   </div>
                   <button
                     onClick={() => onSelectDrug(r.expensive.id)}
-                    className="text-xs font-extrabold underline flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-semibold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1 cursor-pointer"
                   >
-                    Виж всички алтернативи <ArrowRight className="w-3.5 h-3.5" />
+                    Всички варианти <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>

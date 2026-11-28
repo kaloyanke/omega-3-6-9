@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react';
-import { X, AlertTriangle, ArrowDownCircle, ShieldAlert, MapPin, Calculator, FileWarning, CheckCircle2 } from 'lucide-react';
+import {
+  X,
+  AlertTriangle,
+  Sparkles,
+  AlertCircle,
+  MapPin,
+  ReceiptText,
+  FileText,
+  CheckCircle2,
+} from 'lucide-react';
 import { api, fmtPrice, fmtShortPrice, BGN_RATE } from '../api';
 import type { Drug, DrugDetailResponse } from '../types';
 
@@ -45,75 +54,75 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="punk-card w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-[#F6F4EC] relative">
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 bg-[#111111] text-white px-5 py-4 border-b-3 border-[#111111]">
+      <div className="w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white border border-slate-200 shadow-2xl relative">
+        {/* Soft Sticky Header */}
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 bg-white/95 backdrop-blur-md px-6 py-4 border-b border-slate-200">
           <div className="min-w-0">
-            <p className="text-xs font-mono-num uppercase tracking-widest text-[#C8FF00]">
-              РЕНТГЕН НА ЛЕКАРСТВО · НЗОК ПЛС 16.11.2026
+            <p className="text-xs font-medium text-teal-700">
+              Официални данни · НЗОК ПЛС (16.11.2026)
             </p>
-            <h2 className="text-xl sm:text-2xl font-bold truncate">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 truncate">
               {d ? `${d.name} (${d.strength})` : 'Зареждане...'}
             </h2>
           </div>
           <button
             onClick={onClose}
             aria-label="Затвори"
-            className="punk-btn bg-[#FF2E4C] text-white p-2 shrink-0"
+            className="soft-btn p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-5 sm:p-6 space-y-6">
-          {loading && <div className="py-16 text-center font-bold text-lg">Зареждаме официалните данни...</div>}
-          {err && <div className="punk-card bg-[#FF2E4C] text-white p-4 font-bold">{err}</div>}
+        <div className="p-6 space-y-6">
+          {loading && <div className="py-16 text-center text-slate-500 font-medium">Зареждаме официалните данни...</div>}
+          {err && (
+            <div className="rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 p-4 text-sm font-medium">
+              {err}
+            </div>
+          )}
 
           {!loading && d && data && (
             <>
-              {/* Shortage Banner */}
+              {/* Shortage Callout */}
               {d.shortage && (
-                <div className="punk-card bg-[#FF2E4C] text-white p-4 space-y-2">
-                  <div className="flex items-start gap-3">
-                    <ShieldAlert className="w-7 h-7 shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-mono-num text-xs uppercase tracking-wider bg-black/30 inline-block px-2 py-0.5 mb-1">
-                        {d.shortage.order_ref}
-                      </p>
-                      <h3 className="text-lg font-extrabold">{d.shortage.status_bg}</h3>
-                      <p className="text-sm opacity-95 mt-1">{d.shortage.reason}</p>
-                      <p className="text-xs font-mono-num mt-2 bg-black/25 inline-block px-2 py-1">
-                        Засегнати области: {d.shortage.regions_affected_pct}% · {d.shortage.pharmacies_affected}
-                      </p>
-                    </div>
+                <div className="rounded-2xl bg-rose-50 border border-rose-200 p-4 flex items-start gap-3">
+                  <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="text-xs font-semibold text-rose-700">{d.shortage.order_ref}</p>
+                    <h3 className="text-sm sm:text-base font-bold text-rose-950">{d.shortage.status_bg}</h3>
+                    <p className="text-xs sm:text-sm text-rose-900/80">{d.shortage.reason}</p>
+                    <p className="text-xs font-mono-num text-rose-800 pt-1">
+                      Засегнати области: {d.shortage.regions_affected_pct}% · {d.shortage.pharmacies_affected}
+                    </p>
                   </div>
                 </div>
               )}
 
-              {/* Dec 1 Change Banner */}
+              {/* Dec 1 Callout */}
               {d.dec1_change && (
-                <div className="punk-card bg-[#FFE600] text-[#111111] p-4 flex items-start gap-3">
-                  <AlertTriangle className="w-6 h-6 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-extrabold uppercase text-sm">
-                      ПРОМЯНА ОТ 1 ДЕКЕМВРИ 2026 (СЛЕД 3 ДНИ!)
-                    </p>
+                <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3">
+                  <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="text-sm font-bold text-amber-950">Промяна от 1 декември 2026 г.</p>
                     {d.dec1_change.type === 'delisted' ? (
-                      <p className="text-sm mt-1 font-semibold">
-                        Този продукт се <strong>ЗАЛИЧАВА от НЗОК</strong> на 01.12.2026 г. Проверете активните генерични
-                        алтернативи по-долу и говорете с лекаря си навреме!
+                      <p className="text-xs sm:text-sm text-amber-900">
+                        Този продукт се <strong>заличава от НЗОК</strong> на 01.12.2026 г. Проверете активните
+                        алтернативи по-долу и се консултирайте с лекаря си навреме.
                       </p>
                     ) : (
-                      <p className="text-sm mt-1 font-semibold">
+                      <p className="text-xs sm:text-sm text-amber-900">
                         Доплащането на пациента се променя от{' '}
-                        <span className="font-mono-num underline">{fmtPrice(d.dec1_change.old_copay, showBgn)}</span> на{' '}
-                        <span className="font-mono-num bg-[#FF2E4C] text-white px-1.5 py-0.5">
+                        <span className="font-mono-num font-semibold">{fmtPrice(d.dec1_change.old_copay, showBgn)}</span>{' '}
+                        на{' '}
+                        <span className="font-mono-num font-bold text-rose-700">
                           {fmtPrice(d.dec1_change.new_copay, showBgn)}
                         </span>
                         .
@@ -123,138 +132,142 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
                 </div>
               )}
 
-              {/* Core Official Numbers */}
+              {/* 3 Clear Price Summary Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="punk-card p-4 bg-white">
-                  <p className="text-xs font-bold uppercase opacity-70">Законов таван (чл. 261а ЗЛПХМ)</p>
-                  <p className="text-2xl sm:text-3xl font-extrabold font-mono-num mt-1">
+                <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                  <p className="text-xs font-medium text-slate-500">Законов таван (чл. 261а)</p>
+                  <p className="text-2xl font-bold font-mono-num text-slate-900 mt-1">
                     {fmtShortPrice(d.ceiling_price)}
                   </p>
                   {showBgn && (
-                    <p className="text-xs font-mono-num opacity-75">
-                      ≈ {(d.ceiling_price * BGN_RATE).toFixed(2)} лв. · макс. цена в аптека
+                    <p className="text-xs font-mono-num text-slate-500 mt-0.5">
+                      ≈ {(d.ceiling_price * BGN_RATE).toFixed(2)} лв. · макс. цена
                     </p>
                   )}
                 </div>
 
-                <div className="punk-card p-4 bg-[#00E5FF]/25">
-                  <p className="text-xs font-bold uppercase opacity-80">НЗОК заплаща ({d.reimb_pct}%)</p>
-                  <p className="text-2xl sm:text-3xl font-extrabold font-mono-num mt-1">
+                <div className="rounded-2xl bg-sky-50/70 border border-sky-200/80 p-4">
+                  <p className="text-xs font-medium text-sky-800">НЗОК покрива ({d.reimb_pct}%)</p>
+                  <p className="text-2xl font-bold font-mono-num text-sky-950 mt-1">
                     {fmtShortPrice(d.nhif_pays)}
                   </p>
                   {showBgn && (
-                    <p className="text-xs font-mono-num opacity-75">≈ {(d.nhif_pays * BGN_RATE).toFixed(2)} лв.</p>
+                    <p className="text-xs font-mono-num text-sky-700/80 mt-0.5">
+                      ≈ {(d.nhif_pays * BGN_RATE).toFixed(2)} лв.
+                    </p>
                   )}
                 </div>
 
-                <div className="punk-card p-4 bg-[#C8FF00]">
-                  <p className="text-xs font-bold uppercase">Твоето макс. доплащане</p>
-                  <p className="text-2xl sm:text-3xl font-extrabold font-mono-num mt-1">
+                <div className="rounded-2xl bg-teal-50 border border-teal-200 p-4">
+                  <p className="text-xs font-medium text-teal-800">Твоето макс. доплащане</p>
+                  <p className="text-2xl font-bold font-mono-num text-teal-950 mt-1">
                     {fmtShortPrice(d.patient_copay)}
                   </p>
                   {showBgn && (
-                    <p className="text-xs font-mono-num font-semibold">
-                      ≈ {(d.patient_copay * BGN_RATE).toFixed(2)} лв. с рецепта по НЗОК
+                    <p className="text-xs font-mono-num text-teal-800/80 mt-0.5">
+                      ≈ {(d.patient_copay * BGN_RATE).toFixed(2)} лв. с рецепта
                     </p>
                   )}
                 </div>
               </div>
 
-              {/* Metadata */}
-              <div className="punk-card p-4 bg-white grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              {/* Clean Product Specs */}
+              <div className="rounded-2xl bg-slate-50/70 border border-slate-200/80 p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 <div>
-                  <span className="font-bold opacity-70">Активно вещество (INN): </span>
-                  <span className="font-extrabold">{d.inn}</span>
+                  <span className="text-slate-500">Активно вещество (INN): </span>
+                  <span className="font-semibold text-slate-900">{d.inn}</span>
                 </div>
                 <div>
-                  <span className="font-bold opacity-70">Форма и опаковка: </span>
-                  <span>
+                  <span className="text-slate-500">Форма и опаковка: </span>
+                  <span className="text-slate-800">
                     {d.form} · {d.pack_text || d.pack_qty}
                   </span>
                 </div>
                 <div>
-                  <span className="font-bold opacity-70">Производител / ПРУ: </span>
-                  <span>{d.mah || '—'}</span>
+                  <span className="text-slate-500">Производител / ПРУ: </span>
+                  <span className="text-slate-800">{d.mah || '—'}</span>
                 </div>
                 <div>
-                  <span className="font-bold opacity-70">НЗОК код / ATC: </span>
-                  <span className="font-mono-num font-bold">
+                  <span className="text-slate-500">НЗОК код / ATC: </span>
+                  <span className="font-mono-num font-medium text-slate-800">
                     {d.nhif_code || '—'} · {d.atc}
                   </span>
                 </div>
                 {d.icd_codes && (
                   <div className="sm:col-span-2">
-                    <span className="font-bold opacity-70">МКБ диагнози: </span>
-                    <span className="font-mono-num text-xs bg-black/5 px-1.5 py-0.5">{d.icd_codes}</span>
+                    <span className="text-slate-500">МКБ диагнози: </span>
+                    <span className="font-mono-num text-xs bg-white border border-slate-200 rounded-md px-2 py-0.5 text-slate-700">
+                      {d.icd_codes}
+                    </span>
                   </div>
                 )}
               </div>
 
-              {/* Action Weapons */}
-              <div className="flex flex-wrap gap-3">
+              {/* Clear Next-Step Action Buttons */}
+              <div className="flex flex-wrap gap-2.5">
+                <button
+                  onClick={() => {
+                    onClose();
+                    onOpenMapWithDrug(d);
+                  }}
+                  className="soft-btn bg-teal-700 hover:bg-teal-800 text-white px-4 py-2.5 font-semibold text-sm flex items-center gap-2 shadow-xs"
+                >
+                  <MapPin className="w-4 h-4" />
+                  Намери най-близка / най-евтина аптека
+                </button>
                 <button
                   onClick={() => {
                     onClose();
                     onOpenChecker(d, 'overcharge');
                   }}
-                  className="punk-btn bg-[#FFE600] text-[#111111] px-4 py-2.5 font-bold text-sm flex items-center gap-2"
+                  className="soft-btn bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-4 py-2.5 font-semibold text-sm flex items-center gap-2"
                 >
-                  <Calculator className="w-4 h-4" />
-                  Провери касов бон / надценка
+                  <ReceiptText className="w-4 h-4 text-amber-600" />
+                  Провери касов бон
                 </button>
                 <button
                   onClick={() => {
                     onClose();
                     onOpenChecker(d, d.dec1_change?.type === 'delisted' ? 'delisting' : 'shortage');
                   }}
-                  className="punk-btn bg-[#FF2E4C] text-white px-4 py-2.5 font-bold text-sm flex items-center gap-2"
+                  className="soft-btn bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 px-4 py-2.5 font-semibold text-sm flex items-center gap-2"
                 >
-                  <FileWarning className="w-4 h-4" />
-                  Генерирай официален сигнал (ИАЛ / КЗП)
-                </button>
-                <button
-                  onClick={() => {
-                    onClose();
-                    onOpenMapWithDrug(d);
-                  }}
-                  className="punk-btn bg-[#111111] text-[#C8FF00] px-4 py-2.5 font-bold text-sm flex items-center gap-2"
-                >
-                  <MapPin className="w-4 h-4" />
-                  Намери най-близка / най-евтина аптека
+                  <FileText className="w-4 h-4" />
+                  Подай официален сигнал
                 </button>
               </div>
 
-              {/* Same-Molecule Exact Generic Alternatives */}
+              {/* Exact-Molecule Generic Alternatives Table */}
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-lg font-extrabold flex items-center gap-2">
-                    <ArrowDownCircle className="w-5 h-5" />
-                    Същата молекула ({d.inn} · {d.strength}) — {data.exact_alternatives.length} варианта
+                  <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-emerald-600" />
+                    Същата молекула и доза ({d.inn} · {d.strength}) — {data.exact_alternatives.length} варианта
                   </h3>
                   {cheapest && cheapest.id !== d.id && d.cheapest_alt && d.cheapest_alt.savings_retail > 0.5 && (
-                    <span className="bg-[#C8FF00] border-2 border-[#111111] px-3 py-1 font-mono-num font-extrabold text-xs">
-                      СПЕСТЯВАШ ДО {fmtPrice(d.cheapest_alt.savings_retail, showBgn)} / КУТИЯ
+                    <span className="rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-1 font-mono-num font-semibold text-xs">
+                      Спестяваш до {fmtPrice(d.cheapest_alt.savings_retail, showBgn)} / кутия
                     </span>
                   )}
                 </div>
 
                 {data.exact_alternatives.length <= 1 ? (
-                  <div className="punk-card p-4 bg-white text-sm">
-                    Няма друг регистриран продукт в ПЛС със същата точна доза ({d.strength}) и форма. Вижте другите дозировки по-долу, ако има.
+                  <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-600">
+                    Няма друг регистриран продукт в ПЛС със същата точна доза ({d.strength}) и форма.
                   </div>
                 ) : (
-                  <div className="punk-card overflow-x-auto bg-white">
+                  <div className="rounded-2xl border border-slate-200 overflow-x-auto bg-white">
                     <table className="w-full text-left text-sm border-collapse">
                       <thead>
-                        <tr className="bg-[#111111] text-white text-xs uppercase">
-                          <th className="p-3">Търговско име</th>
-                          <th className="p-3">Опаковка</th>
-                          <th className="p-3">Пределна цена</th>
-                          <th className="p-3">Доплащане</th>
-                          <th className="p-3">Цена / бр.</th>
+                        <tr className="bg-slate-50 text-slate-500 text-xs font-semibold border-b border-slate-200">
+                          <th className="px-4 py-3">Лекарство</th>
+                          <th className="px-4 py-3">Опаковка</th>
+                          <th className="px-4 py-3">Пределна цена</th>
+                          <th className="px-4 py-3">Доплащане</th>
+                          <th className="px-4 py-3">Цена / бр.</th>
                         </tr>
                       </thead>
-                      <tbody>
+                      <tbody className="divide-y divide-slate-100">
                         {data.exact_alternatives.map((alt, i) => {
                           const isCurrent = alt.id === d.id;
                           const isBest = i === 0;
@@ -262,34 +275,38 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
                             <tr
                               key={alt.id}
                               onClick={() => !isCurrent && onSelectDrug(alt.id)}
-                              className={`border-t-2 border-[#111111] ${
+                              className={
                                 isCurrent
-                                  ? 'bg-[#FFE600]/40 font-bold'
+                                  ? 'bg-teal-50/70 font-semibold'
                                   : isBest
-                                  ? 'bg-[#C8FF00]/35 hover:bg-[#C8FF00]/60 cursor-pointer'
-                                  : 'hover:bg-black/5 cursor-pointer'
-                              }`}
+                                  ? 'bg-emerald-50/50 hover:bg-emerald-50 cursor-pointer'
+                                  : 'hover:bg-slate-50 cursor-pointer'
+                              }
                             >
-                              <td className="p-3">
+                              <td className="px-4 py-3">
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="font-bold">{alt.name}</span>
+                                  <span className="font-semibold text-slate-900">{alt.name}</span>
                                   {isBest && (
-                                    <span className="bg-[#C8FF00] border border-[#111111] text-[10px] font-extrabold px-1.5 py-0.5 uppercase">
-                                      НАЙ-ЕВТИН
+                                    <span className="rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-semibold px-2 py-0.5">
+                                      Най-евтин
                                     </span>
                                   )}
                                   {isCurrent && (
-                                    <span className="bg-[#111111] text-white text-[10px] font-bold px-1.5 py-0.5 uppercase">
-                                      ИЗБРАН
+                                    <span className="rounded-full bg-teal-700 text-white text-[10px] font-semibold px-2 py-0.5">
+                                      Избран
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-xs opacity-70 truncate max-w-[240px]">{alt.mah}</div>
+                                <div className="text-xs text-slate-500 truncate max-w-[240px]">{alt.mah}</div>
                               </td>
-                              <td className="p-3 font-mono-num">{alt.pack_text || alt.pack_qty}</td>
-                              <td className="p-3 font-mono-num font-bold">{fmtPrice(alt.ceiling_price, showBgn)}</td>
-                              <td className="p-3 font-mono-num font-bold">{fmtPrice(alt.patient_copay, showBgn)}</td>
-                              <td className="p-3 font-mono-num text-xs">
+                              <td className="px-4 py-3 font-mono-num text-slate-600">{alt.pack_text || alt.pack_qty}</td>
+                              <td className="px-4 py-3 font-mono-num font-semibold text-slate-900">
+                                {fmtPrice(alt.ceiling_price, showBgn)}
+                              </td>
+                              <td className="px-4 py-3 font-mono-num font-semibold text-teal-700">
+                                {fmtPrice(alt.patient_copay, showBgn)}
+                              </td>
+                              <td className="px-4 py-3 font-mono-num text-xs text-slate-500">
                                 {alt.price_per_unit != null ? `${alt.price_per_unit.toFixed(3)} €` : '—'}
                               </td>
                             </tr>
@@ -301,22 +318,23 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
                 )}
 
                 {data.other_inn_alternatives.length > 0 && (
-                  <details className="punk-card bg-white p-3">
-                    <summary className="cursor-pointer font-bold text-sm">
+                  <details className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4">
+                    <summary className="cursor-pointer font-semibold text-sm text-slate-700">
                       Други дозировки / форми на {d.inn} ({data.other_inn_alternatives.length})
                     </summary>
-                    <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {data.other_inn_alternatives.map((o) => (
                         <button
                           key={o.id}
                           onClick={() => onSelectDrug(o.id)}
-                          className="text-left border-2 border-[#111111] p-2.5 hover:bg-[#C8FF00]/30 transition"
+                          className="text-left rounded-xl bg-white border border-slate-200 p-3 hover:border-teal-400 transition cursor-pointer"
                         >
-                          <div className="font-bold text-sm">
-                            {o.name} · <span className="font-mono-num">{o.strength}</span>
+                          <div className="font-semibold text-sm text-slate-900">
+                            {o.name} · <span className="font-mono-num text-slate-600">{o.strength}</span>
                           </div>
-                          <div className="text-xs opacity-75">
-                            {o.pack_text} · таван {fmtShortPrice(o.ceiling_price)} · доплащане {fmtShortPrice(o.patient_copay)}
+                          <div className="text-xs text-slate-500 mt-0.5">
+                            {o.pack_text} · таван {fmtShortPrice(o.ceiling_price)} · доплащане{' '}
+                            {fmtShortPrice(o.patient_copay)}
                           </div>
                         </button>
                       ))}
@@ -325,34 +343,37 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
                 )}
               </div>
 
-              {/* Live Pharmacy Sightings for this Drug */}
+              {/* Recent Sightings */}
               {data.sightings.length > 0 && (
-                <div className="space-y-2">
-                  <h4 className="font-extrabold text-sm uppercase flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4" /> Последни сигнали от аптеки в Бургас
+                <div className="space-y-2.5">
+                  <h4 className="font-semibold text-sm text-slate-800 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-teal-600" /> Последни сигнали от аптеки в Бургас
                   </h4>
                   <div className="space-y-2">
                     {data.sightings.map((s) => (
-                      <div key={s.id} className="punk-card p-3 bg-white flex flex-wrap justify-between gap-2 text-sm">
+                      <div
+                        key={s.id}
+                        className="rounded-xl border border-slate-200 p-3 bg-slate-50/60 flex flex-wrap justify-between gap-2 text-sm"
+                      >
                         <div>
-                          <span className="font-bold">{s.pharmacy_name}</span>{' '}
-                          <span className="opacity-70">({s.pharmacy_address})</span>
-                          {s.note && <p className="text-xs opacity-80 mt-0.5">{s.note}</p>}
+                          <span className="font-semibold text-slate-900">{s.pharmacy_name}</span>{' '}
+                          <span className="text-slate-500">({s.pharmacy_address})</span>
+                          {s.note && <p className="text-xs text-slate-500 mt-0.5">{s.note}</p>}
                         </div>
                         <span
-                          className={`px-2 py-0.5 text-xs font-extrabold border-2 border-[#111111] self-start ${
+                          className={`px-2.5 py-0.5 rounded-full text-xs font-semibold self-start ${
                             s.status === 'in_stock'
-                              ? 'bg-[#C8FF00]'
+                              ? 'bg-emerald-100 text-emerald-800'
                               : s.status === 'overcharged'
-                              ? 'bg-[#FFE600]'
-                              : 'bg-[#FF2E4C] text-white'
+                              ? 'bg-amber-100 text-amber-900'
+                              : 'bg-rose-100 text-rose-800'
                           }`}
                         >
                           {s.status === 'in_stock'
-                            ? 'НАЛИЧНО'
+                            ? 'Налично'
                             : s.status === 'overcharged'
-                            ? `НАДЦЕНКА (${fmtShortPrice(s.reported_price_eur)})`
-                            : 'НЯМА ГО'}
+                            ? `Надценка (${fmtShortPrice(s.reported_price_eur)})`
+                            : 'Няма го'}
                         </span>
                       </div>
                     ))}
