@@ -1,0 +1,10 @@
+{
+  "name": "lekarstvo-server",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "main": "index.js",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

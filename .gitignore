@@ -1,0 +1,11 @@
+node_modules/
+client/node_modules/
+server/node_modules/
+client/dist/
+*.tsbuildinfo
+data/app.db
+data/app.db-journal
+data/app.db-wal
+data/app.db-shm
+.env
+*.log
