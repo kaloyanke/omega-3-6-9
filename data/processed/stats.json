@@ -1,0 +1,36 @@
+{
+  "dataset_effective_date": "16.11.2026",
+  "next_effective_date": "01.12.2026",
+  "total_active_drugs": 2227,
+  "total_delisted_drugs": 2731,
+  "unique_molecules": 491,
+  "shortage_flagged_drugs": 34,
+  "shortage_orders_groups": 8,
+  "ripoff_pairs_found": 65,
+  "max_markup_ratio": 6.48,
+  "dec1_changes_total": 36,
+  "dec1_copay_increases": 1,
+  "dec1_delisted": 7,
+  "dec1_added": 26,
+  "burgas_pharmacies_count": 48,
+  "currency": "EUR",
+  "bgn_rate": 1.95583,
+  "sources": [
+    {
+      "name": "НЗОК — Списък с лекарствени продукти (в сила от 16.11.2026 г.)",
+      "url": "https://www.nhif.bg/bg/medicine_food/medical-list/2026"
+    },
+    {
+      "name": "НЗОК — Изменение на ПЛС-НЗОК (в сила от 01.12.2026 г.)",
+      "url": "https://www.nhif.bg/bg/medicine_food/medical-list/2026"
+    },
+    {
+      "name": "МЗ — Заповед № РД-01-392/27.05.2026 г. (Забрана за износ по чл. 217а ЗЛПХМ / СЕСПА)",
+      "url": "https://www.mh.government.bg/bg/normativni-aktove/zapovedi-pravilnitsi-instruktsii/"
+    },
+    {
+      "name": "OpenStreetMap — Реални аптеки в Бургас (Overpass API)",
+      "url": "https://www.openstreetmap.org/"
+    }
+  ]
+}

@@ -1,0 +1,1082 @@
+[
+  {
+    "inn": "Finasteride",
+    "strength": "5 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "GF177",
+      "name": "Neofin",
+      "mah": "Нео Балканика ЕООД, България",
+      "ceiling_price": 28.32,
+      "patient_copay": 26.14,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.944
+    },
+    "cheapest": {
+      "id": "GF122",
+      "name": "Finasteride Accord",
+      "mah": "Accord Healthcare Polska  Sp. z.o.o., Полша",
+      "ceiling_price": 4.37,
+      "patient_copay": 2.19,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.1457
+    },
+    "markup_ratio": 6.48,
+    "retail_savings_eur": 23.95,
+    "copay_savings_eur": 23.95,
+    "alternatives_count": 5
+  },
+  {
+    "inn": "Irbesartan, Hydrochlorothiazide",
+    "strength": "300 mg/12,5 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "CF946",
+      "name": "Co-Irbesso",
+      "mah": "Чайкафарма Висококачествените лекарства АД, България",
+      "ceiling_price": 28.64,
+      "patient_copay": 26.36,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.9547
+    },
+    "cheapest": {
+      "id": "CG081",
+      "name": "Irprezide",
+      "mah": "Teva B.V., Нидерландия",
+      "ceiling_price": 4.57,
+      "patient_copay": 2.29,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.1523
+    },
+    "markup_ratio": 6.27,
+    "retail_savings_eur": 24.07,
+    "copay_savings_eur": 24.07,
+    "alternatives_count": 3
+  },
+  {
+    "inn": "Olmesartan medoxomil, Hydrochlorothiazide",
+    "strength": "20 mg/12,5 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "CG719",
+      "name": "Coolsart",
+      "mah": "Чайкафарма Висококачествените лекарства АД, България",
+      "ceiling_price": 44.18,
+      "patient_copay": 41.73,
+      "pack_qty": 30.0,
+      "price_per_unit": 1.4727
+    },
+    "cheapest": {
+      "id": "CA166",
+      "name": "Olmesta Plus",
+      "mah": "Teva B.V., Нидерландия",
+      "ceiling_price": 6.6,
+      "patient_copay": 4.31,
+      "pack_qty": 28.0,
+      "price_per_unit": 0.2357
+    },
+    "markup_ratio": 6.25,
+    "retail_savings_eur": 37.11,
+    "copay_savings_eur": 37.11,
+    "alternatives_count": 3
+  },
+  {
+    "inn": "Escitalopram",
+    "strength": "10 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "NG035",
+      "name": "Escitacon",
+      "mah": "Фармаконс АД, България",
+      "ceiling_price": 15.22,
+      "patient_copay": 13.82,
+      "pack_qty": 28.0,
+      "price_per_unit": 0.5436
+    },
+    "cheapest": {
+      "id": "NF910",
+      "name": "Escitalopram Accord",
+      "mah": "Accord Healthcare Polska  Sp. z.o.o., Полша",
+      "ceiling_price": 2.8,
+      "patient_copay": 1.4,
+      "pack_qty": 28.0,
+      "price_per_unit": 0.1
+    },
+    "markup_ratio": 5.44,
+    "retail_savings_eur": 12.42,
+    "copay_savings_eur": 12.42,
+    "alternatives_count": 6
+  },
+  {
+    "inn": "Olmesartan medoxomil, Amlodipine",
+    "strength": "40 mg/5 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "CA052",
+      "name": "Reverantza",
+      "mah": "Чайкафарма Висококачествените лекарства АД, България",
+      "ceiling_price": 32.47,
+      "patient_copay": 28.9,
+      "pack_qty": 28.0,
+      "price_per_unit": 1.1596
+    },
+    "cheapest": {
+      "id": "CG970",
+      "name": "Olmedipin",
+      "mah": "Viatris Limited, Ирландия",
+      "ceiling_price": 7.42,
+      "patient_copay": 3.85,
+      "pack_qty": 28.0,
+      "price_per_unit": 0.265
+    },
+    "markup_ratio": 4.38,
+    "retail_savings_eur": 25.05,
+    "copay_savings_eur": 25.05,
+    "alternatives_count": 7
+  },
+  {
+    "inn": "Duloxetine",
+    "strength": "30 mg",
+    "form": "Gastro-resistant capsule, hard",
+    "expensive": {
+      "id": "NF943",
+      "name": "Duxet",
+      "mah": "Нобел Фарма ЕООД, България",
+      "ceiling_price": 16.04,
+      "patient_copay": 14.65,
+      "pack_qty": 28.0,
+      "price_per_unit": 0.5729
+    },
+    "cheapest": {
+      "id": "NF895",
+      "name": "Dulsevia",
+      "mah": "KRKA, d.d., Словения",
+      "ceiling_price": 3.68,
+      "patient_copay": 2.29,
+      "pack_qty": 28.0,
+      "price_per_unit": 0.1314
+    },
+    "markup_ratio": 4.36,
+    "retail_savings_eur": 12.36,
+    "copay_savings_eur": 12.36,
+    "alternatives_count": 6
+  },
+  {
+    "inn": "Irbesartan, Hydrochlorothiazide",
+    "strength": "150 mg/12,5 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "CF945",
+      "name": "Co-Irbesso",
+      "mah": "Чайкафарма Висококачествените лекарства АД, България",
+      "ceiling_price": 19.69,
+      "patient_copay": 17.52,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.6563
+    },
+    "cheapest": {
+      "id": "CG080",
+      "name": "Irprezide",
+      "mah": "Teva B.V., Нидерландия",
+      "ceiling_price": 4.57,
+      "patient_copay": 2.4,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.1523
+    },
+    "markup_ratio": 4.31,
+    "retail_savings_eur": 15.12,
+    "copay_savings_eur": 15.12,
+    "alternatives_count": 4
+  },
+  {
+    "inn": "Perindopril, Indapamide",
+    "strength": "4 mg/1,25 mg",
+    "form": "Tablet",
+    "expensive": {
+      "id": "CG030",
+      "name": "Co-Paxene",
+      "mah": "Чайкафарма Висококачествените лекарства АД, България",
+      "ceiling_price": 19.04,
+      "patient_copay": 17.26,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.6347
+    },
+    "cheapest": {
+      "id": "CF875",
+      "name": "Co-Prenessa",
+      "mah": "KRKA, d.d., Словения",
+      "ceiling_price": 4.57,
+      "patient_copay": 2.79,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.1523
+    },
+    "markup_ratio": 4.17,
+    "retail_savings_eur": 14.47,
+    "copay_savings_eur": 14.47,
+    "alternatives_count": 2
+  },
+  {
+    "inn": "Silodosin",
+    "strength": "8 mg",
+    "form": "Capsule, hard",
+    "expensive": {
+      "id": "GF179",
+      "name": "Silodocon",
+      "mah": "Фармаконс АД, България",
+      "ceiling_price": 22.08,
+      "patient_copay": 19.4,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.736
+    },
+    "cheapest": {
+      "id": "GF160",
+      "name": "Pirseo",
+      "mah": "Zentiva k.s., Чешка република",
+      "ceiling_price": 5.36,
+      "patient_copay": 2.68,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.1787
+    },
+    "markup_ratio": 4.12,
+    "retail_savings_eur": 16.72,
+    "copay_savings_eur": 16.72,
+    "alternatives_count": 3
+  },
+  {
+    "inn": "Rosuvastatin",
+    "strength": "20 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "CG923",
+      "name": "Neoroso",
+      "mah": "Нео Балканика ЕООД, България",
+      "ceiling_price": 20.65,
+      "patient_copay": 19.32,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.6883
+    },
+    "cheapest": {
+      "id": "CG968",
+      "name": "Rosuvastatin Viatris",
+      "mah": "Viatris Limited, Ирландия",
+      "ceiling_price": 5.34,
+      "patient_copay": 4.01,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.178
+    },
+    "markup_ratio": 3.87,
+    "retail_savings_eur": 15.31,
+    "copay_savings_eur": 15.31,
+    "alternatives_count": 18
+  },
+  {
+    "inn": "Olmesartan medoxomil, Hydrochlorothiazide",
+    "strength": "40 mg/12.5 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "CG924",
+      "name": "Neosara-Co",
+      "mah": "Нео Балканика ЕООД, България",
+      "ceiling_price": 26.38,
+      "patient_copay": 22.91,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.8793
+    },
+    "cheapest": {
+      "id": "CG808",
+      "name": "Olmesartan/HCTZ Viatris",
+      "mah": "Viatris Limited, Ирландия",
+      "ceiling_price": 6.95,
+      "patient_copay": 3.48,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.2317
+    },
+    "markup_ratio": 3.79,
+    "retail_savings_eur": 19.43,
+    "copay_savings_eur": 19.43,
+    "alternatives_count": 3
+  },
+  {
+    "inn": "Candesartan, Hydrochlorothiazide",
+    "strength": "16 mg/12.5 mg",
+    "form": "Tablet",
+    "expensive": {
+      "id": "CG279",
+      "name": "Candestar H",
+      "mah": "Екофарм Груп АД, България",
+      "ceiling_price": 14.63,
+      "patient_copay": 12.84,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.4877
+    },
+    "cheapest": {
+      "id": "CG252",
+      "name": "Candecard H",
+      "mah": "Sandoz d.d., Словения",
+      "ceiling_price": 3.79,
+      "patient_copay": 2.12,
+      "pack_qty": 28.0,
+      "price_per_unit": 0.1354
+    },
+    "markup_ratio": 3.6,
+    "retail_savings_eur": 10.57,
+    "copay_savings_eur": 10.57,
+    "alternatives_count": 4
+  },
+  {
+    "inn": "Atorvastatin",
+    "strength": "40 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "CF734",
+      "name": "Sortis",
+      "mah": "Виатрис ЕООД, България",
+      "ceiling_price": 7.63,
+      "patient_copay": 7.06,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.2543
+    },
+    "cheapest": {
+      "id": "CA271",
+      "name": "Avanor",
+      "mah": "Teva B.V., Нидерландия",
+      "ceiling_price": 2.3,
+      "patient_copay": 1.73,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.0767
+    },
+    "markup_ratio": 3.32,
+    "retail_savings_eur": 5.33,
+    "copay_savings_eur": 5.33,
+    "alternatives_count": 5
+  },
+  {
+    "inn": "Memantine",
+    "strength": "10 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "NF868",
+      "name": "Mexia",
+      "mah": "Нобел Фарма ЕООД, България",
+      "ceiling_price": 10.19,
+      "patient_copay": 8.61,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.3397
+    },
+    "cheapest": {
+      "id": "NF858",
+      "name": "Memantine Accord",
+      "mah": "Accord Healthcare S.L.U., Испания",
+      "ceiling_price": 2.96,
+      "patient_copay": 1.48,
+      "pack_qty": 28.0,
+      "price_per_unit": 0.1057
+    },
+    "markup_ratio": 3.21,
+    "retail_savings_eur": 7.02,
+    "copay_savings_eur": 7.02,
+    "alternatives_count": 3
+  },
+  {
+    "inn": "Ticagrelor",
+    "strength": "60 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "BF316",
+      "name": "Brilique",
+      "mah": "AstraZeneca AB, Швеция",
+      "ceiling_price": 61.63,
+      "patient_copay": 51.76,
+      "pack_qty": 56.0,
+      "price_per_unit": 1.1005
+    },
+    "cheapest": {
+      "id": "BF482",
+      "name": "Orebriton",
+      "mah": "Zentiva k.s., Чешка република",
+      "ceiling_price": 19.75,
+      "patient_copay": 9.88,
+      "pack_qty": 56.0,
+      "price_per_unit": 0.3527
+    },
+    "markup_ratio": 3.12,
+    "retail_savings_eur": 41.88,
+    "copay_savings_eur": 41.88,
+    "alternatives_count": 13
+  },
+  {
+    "inn": "Ticagrelor",
+    "strength": "90 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "BF241",
+      "name": "Brilique",
+      "mah": "AstraZeneca AB, Швеция",
+      "ceiling_price": 58.78,
+      "patient_copay": 43.97,
+      "pack_qty": 56.0,
+      "price_per_unit": 1.0496
+    },
+    "cheapest": {
+      "id": "BF481",
+      "name": "Orebriton",
+      "mah": "Zentiva k.s., Чешка република",
+      "ceiling_price": 19.75,
+      "patient_copay": 4.94,
+      "pack_qty": 56.0,
+      "price_per_unit": 0.3527
+    },
+    "markup_ratio": 2.98,
+    "retail_savings_eur": 39.03,
+    "copay_savings_eur": 39.03,
+    "alternatives_count": 13
+  },
+  {
+    "inn": "Tamsulosin",
+    "strength": "0.4 mg",
+    "form": "Modified-release capsule, hard",
+    "expensive": {
+      "id": "GF170",
+      "name": "Tamidra",
+      "mah": "Нобел Фарма ЕООД, България",
+      "ceiling_price": 8.14,
+      "patient_copay": 6.77,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.2713
+    },
+    "cheapest": {
+      "id": "GF091",
+      "name": "Tamsudil",
+      "mah": "Тева Фарма ЕАД, България",
+      "ceiling_price": 2.75,
+      "patient_copay": 1.38,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.0917
+    },
+    "markup_ratio": 2.96,
+    "retail_savings_eur": 5.39,
+    "copay_savings_eur": 5.39,
+    "alternatives_count": 9
+  },
+  {
+    "inn": "Rivaroxaban",
+    "strength": "20 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "BF433",
+      "name": "Rufixalo",
+      "mah": "Alkaloid – INT d.o.o., Словения",
+      "ceiling_price": 43.75,
+      "patient_copay": 36.34,
+      "pack_qty": 28.0,
+      "price_per_unit": 1.5625
+    },
+    "cheapest": {
+      "id": "BF468",
+      "name": "Rixelto",
+      "mah": "Инбиотех ООД, България",
+      "ceiling_price": 14.83,
+      "patient_copay": 7.42,
+      "pack_qty": 28.0,
+      "price_per_unit": 0.5296
+    },
+    "markup_ratio": 2.95,
+    "retail_savings_eur": 28.92,
+    "copay_savings_eur": 28.92,
+    "alternatives_count": 16
+  },
+  {
+    "inn": "Rivaroxaban",
+    "strength": "15 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "BF432",
+      "name": "Rufixalo",
+      "mah": "Alkaloid – INT d.o.o., Словения",
+      "ceiling_price": 43.75,
+      "patient_copay": 38.19,
+      "pack_qty": 28.0,
+      "price_per_unit": 1.5625
+    },
+    "cheapest": {
+      "id": "BF469",
+      "name": "Rixelto",
+      "mah": "Инбиотех ООД, България",
+      "ceiling_price": 14.83,
+      "patient_copay": 9.27,
+      "pack_qty": 28.0,
+      "price_per_unit": 0.5296
+    },
+    "markup_ratio": 2.95,
+    "retail_savings_eur": 28.92,
+    "copay_savings_eur": 28.92,
+    "alternatives_count": 18
+  },
+  {
+    "inn": "Pramipexole",
+    "strength": "0.7 (1.00) mg",
+    "form": "Tablet",
+    "expensive": {
+      "id": "NF970",
+      "name": "Pramicon",
+      "mah": "Фармаконс АД, България",
+      "ceiling_price": 21.65,
+      "patient_copay": 16.16,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.7217
+    },
+    "cheapest": {
+      "id": "NF719",
+      "name": "Medopexol",
+      "mah": "Medochemie Ltd., Кипър",
+      "ceiling_price": 7.33,
+      "patient_copay": 1.84,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.2443
+    },
+    "markup_ratio": 2.95,
+    "retail_savings_eur": 14.32,
+    "copay_savings_eur": 14.32,
+    "alternatives_count": 4
+  },
+  {
+    "inn": "Olmesartan medoxomil, Hydrochlorothiazide",
+    "strength": "20 mg/12.5 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "CG925",
+      "name": "Neosara-Co",
+      "mah": "Нео Балканика ЕООД, България",
+      "ceiling_price": 19.27,
+      "patient_copay": 16.82,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.6423
+    },
+    "cheapest": {
+      "id": "CG807",
+      "name": "Olmesartan/HCTZ Viatris",
+      "mah": "Viatris Limited, Ирландия",
+      "ceiling_price": 6.77,
+      "patient_copay": 4.32,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.2257
+    },
+    "markup_ratio": 2.85,
+    "retail_savings_eur": 12.5,
+    "copay_savings_eur": 12.5,
+    "alternatives_count": 2
+  },
+  {
+    "inn": "Venlafaxine",
+    "strength": "75 mg",
+    "form": "Prolonged-release capsule, hard",
+    "expensive": {
+      "id": "NF554",
+      "name": "Velaxin",
+      "mah": "EGIS Pharmaceuticals PLC, Унгария",
+      "ceiling_price": 12.92,
+      "patient_copay": 10.72,
+      "pack_qty": 28.0,
+      "price_per_unit": 0.4614
+    },
+    "cheapest": {
+      "id": "NG059",
+      "name": "Laroxin XR",
+      "mah": "Teva B.V., Нидерландия",
+      "ceiling_price": 4.87,
+      "patient_copay": 2.52,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.1623
+    },
+    "markup_ratio": 2.84,
+    "retail_savings_eur": 8.38,
+    "copay_savings_eur": 8.37,
+    "alternatives_count": 6
+  },
+  {
+    "inn": "Olmesartan medoxomil, Hydrochlorothiazide",
+    "strength": "40 mg/12,5 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "CG720",
+      "name": "Coolsart",
+      "mah": "Чайкафарма Висококачествените лекарства АД, България",
+      "ceiling_price": 38.45,
+      "patient_copay": 34.98,
+      "pack_qty": 30.0,
+      "price_per_unit": 1.2817
+    },
+    "cheapest": {
+      "id": "CG750",
+      "name": "Olmezide plus",
+      "mah": "Stada Arzneimittel AG, Германия",
+      "ceiling_price": 13.81,
+      "patient_copay": 10.34,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.4603
+    },
+    "markup_ratio": 2.78,
+    "retail_savings_eur": 24.64,
+    "copay_savings_eur": 24.64,
+    "alternatives_count": 2
+  },
+  {
+    "inn": "Olmesartan medoxomil, Amlodipine, Hydrochlorothiazide",
+    "strength": "20 mg/5 mg/12,5 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "CA103",
+      "name": "Olmezide Trio",
+      "mah": "Stada Arzneimittel AG, Германия",
+      "ceiling_price": 11.09,
+      "patient_copay": 9.08,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.3697
+    },
+    "cheapest": {
+      "id": "CA042",
+      "name": "Olmesta A Plus",
+      "mah": "Teva B.V., Нидерландия",
+      "ceiling_price": 3.76,
+      "patient_copay": 1.88,
+      "pack_qty": 28.0,
+      "price_per_unit": 0.1343
+    },
+    "markup_ratio": 2.75,
+    "retail_savings_eur": 7.06,
+    "copay_savings_eur": 7.07,
+    "alternatives_count": 2
+  },
+  {
+    "inn": "Rosuvastatin",
+    "strength": "10 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "CG926",
+      "name": "Rusocon",
+      "mah": "Фармаконс АД, България",
+      "ceiling_price": 10.6,
+      "patient_copay": 9.94,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.3533
+    },
+    "cheapest": {
+      "id": "NN-71352",
+      "name": "Roswera",
+      "mah": "Беста Мед ЕООД, България",
+      "ceiling_price": 3.91,
+      "patient_copay": 3.25,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.1303
+    },
+    "markup_ratio": 2.71,
+    "retail_savings_eur": 6.69,
+    "copay_savings_eur": 6.69,
+    "alternatives_count": 20
+  },
+  {
+    "inn": "Dutasteride, Tamsulosin",
+    "strength": "0.5 mg/0.4 mg",
+    "form": "Capsule, hard",
+    "expensive": {
+      "id": "GF153",
+      "name": "Urimax Duo",
+      "mah": "Софарма АД, България",
+      "ceiling_price": 19.2,
+      "patient_copay": 15.61,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.64
+    },
+    "cheapest": {
+      "id": "GF168",
+      "name": "Tamaliz DuoD",
+      "mah": "Alkaloid – INT d.o.o., Словения",
+      "ceiling_price": 7.19,
+      "patient_copay": 3.6,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.2397
+    },
+    "markup_ratio": 2.67,
+    "retail_savings_eur": 12.01,
+    "copay_savings_eur": 12.01,
+    "alternatives_count": 3
+  },
+  {
+    "inn": "Irbesartan, Hydrochlorothiazide",
+    "strength": "300 mg/12.5 mg",
+    "form": "Tablet",
+    "expensive": {
+      "id": "CG705",
+      "name": "Co-Irbec",
+      "mah": "Нео Балканика ЕООД, България",
+      "ceiling_price": 28.8,
+      "patient_copay": 26.67,
+      "pack_qty": 28.0,
+      "price_per_unit": 1.0286
+    },
+    "cheapest": {
+      "id": "CA220",
+      "name": "Converide",
+      "mah": "Medochemie Ltd., Кипър",
+      "ceiling_price": 5.44,
+      "patient_copay": 4.38,
+      "pack_qty": 14.0,
+      "price_per_unit": 0.3886
+    },
+    "markup_ratio": 2.65,
+    "retail_savings_eur": 17.92,
+    "copay_savings_eur": 17.91,
+    "alternatives_count": 2
+  },
+  {
+    "inn": "Dutasteride, Tamsulosin",
+    "strength": "0,5 mg/0,4 mg",
+    "form": "Capsule, hard",
+    "expensive": {
+      "id": "GF164",
+      "name": "Tamsterid",
+      "mah": "Екофарм Груп АД, България",
+      "ceiling_price": 19.04,
+      "patient_copay": 15.45,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.6347
+    },
+    "cheapest": {
+      "id": "GF157",
+      "name": "Aglandin comp",
+      "mah": "G. L. Pharma GmbH, Австрия",
+      "ceiling_price": 7.18,
+      "patient_copay": 3.59,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.2393
+    },
+    "markup_ratio": 2.65,
+    "retail_savings_eur": 11.86,
+    "copay_savings_eur": 11.86,
+    "alternatives_count": 5
+  },
+  {
+    "inn": "Ibandronic acid",
+    "strength": "150 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "MF165",
+      "name": "Bonviva",
+      "mah": "Atnahs Pharma Netherlands B.V., Дания",
+      "ceiling_price": 12.4,
+      "patient_copay": 10.04,
+      "pack_qty": 1.0,
+      "price_per_unit": 12.4
+    },
+    "cheapest": {
+      "id": "MF231",
+      "name": "Ibandronic acid Stada",
+      "mah": "Stada Arzneimittel AG, Германия",
+      "ceiling_price": 4.73,
+      "patient_copay": 2.37,
+      "pack_qty": 1.0,
+      "price_per_unit": 4.73
+    },
+    "markup_ratio": 2.62,
+    "retail_savings_eur": 7.67,
+    "copay_savings_eur": 7.67,
+    "alternatives_count": 3
+  },
+  {
+    "inn": "Venlafaxine",
+    "strength": "150 mg",
+    "form": "Prolonged-release capsule, hard",
+    "expensive": {
+      "id": "NF555",
+      "name": "Velaxin",
+      "mah": "EGIS Pharmaceuticals PLC, Унгария",
+      "ceiling_price": 22.67,
+      "patient_copay": 18.28,
+      "pack_qty": 28.0,
+      "price_per_unit": 0.8096
+    },
+    "cheapest": {
+      "id": "NG060",
+      "name": "Laroxin XR",
+      "mah": "Teva B.V., Нидерландия",
+      "ceiling_price": 9.42,
+      "patient_copay": 4.71,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.314
+    },
+    "markup_ratio": 2.58,
+    "retail_savings_eur": 13.88,
+    "copay_savings_eur": 13.88,
+    "alternatives_count": 4
+  },
+  {
+    "inn": "Infliximab",
+    "strength": "100 mg",
+    "form": "Powder for concentrate for solution for infusion",
+    "expensive": {
+      "id": "LF288",
+      "name": "Remicade",
+      "mah": "Janssen-Cilag International N.V., Белгия",
+      "ceiling_price": 1170.54,
+      "patient_copay": 829.47,
+      "pack_qty": 3.0,
+      "price_per_unit": 390.18
+    },
+    "cheapest": {
+      "id": "LF227",
+      "name": "Remsima",
+      "mah": "Celltrion Healthcare Hungary Kft., Унгария",
+      "ceiling_price": 151.61,
+      "patient_copay": 37.91,
+      "pack_qty": 1.0,
+      "price_per_unit": 151.61
+    },
+    "markup_ratio": 2.57,
+    "retail_savings_eur": 715.71,
+    "copay_savings_eur": 715.74,
+    "alternatives_count": 2
+  },
+  {
+    "inn": "Ramipril, Amlodipine",
+    "strength": "5 mg/5 mg",
+    "form": "Capsule, hard",
+    "expensive": {
+      "id": "CC010",
+      "name": "Ramira",
+      "mah": "Stada Arzneimittel AG, Германия",
+      "ceiling_price": 7.62,
+      "patient_copay": 6.72,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.254
+    },
+    "cheapest": {
+      "id": "CG097",
+      "name": "Egiramlon",
+      "mah": "EGIS Pharmaceuticals PLC, Унгария",
+      "ceiling_price": 2.96,
+      "patient_copay": 2.06,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.0987
+    },
+    "markup_ratio": 2.57,
+    "retail_savings_eur": 4.66,
+    "copay_savings_eur": 4.66,
+    "alternatives_count": 6
+  },
+  {
+    "inn": "Losartan, Hydrochlorothiazide",
+    "strength": "50 mg/12.5 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "CG811",
+      "name": "Losarcon-Co",
+      "mah": "Фармаконс АД, България",
+      "ceiling_price": 7.79,
+      "patient_copay": 6.4,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.2597
+    },
+    "cheapest": {
+      "id": "CF799",
+      "name": "Tores",
+      "mah": "Stada Arzneimittel AG, Германия",
+      "ceiling_price": 3.06,
+      "patient_copay": 1.67,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.102
+    },
+    "markup_ratio": 2.55,
+    "retail_savings_eur": 4.73,
+    "copay_savings_eur": 4.73,
+    "alternatives_count": 4
+  },
+  {
+    "inn": "Olmesartan medoxomil, Amlodipine",
+    "strength": "20 mg/5 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "CA051",
+      "name": "Reverantza",
+      "mah": "Чайкафарма Висококачествените лекарства АД, България",
+      "ceiling_price": 18.65,
+      "patient_copay": 16.77,
+      "pack_qty": 28.0,
+      "price_per_unit": 0.6661
+    },
+    "cheapest": {
+      "id": "CG969",
+      "name": "Olmedipin",
+      "mah": "Viatris Limited, Ирландия",
+      "ceiling_price": 7.42,
+      "patient_copay": 5.54,
+      "pack_qty": 28.0,
+      "price_per_unit": 0.265
+    },
+    "markup_ratio": 2.51,
+    "retail_savings_eur": 11.23,
+    "copay_savings_eur": 11.23,
+    "alternatives_count": 6
+  },
+  {
+    "inn": "Losartan, Hydrochlorothiazide",
+    "strength": "50 mg/12,5 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "CF935",
+      "name": "Co-Hypertonic",
+      "mah": "Чайкафарма Висококачествените лекарства АД, България",
+      "ceiling_price": 7.62,
+      "patient_copay": 6.23,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.254
+    },
+    "cheapest": {
+      "id": "CF695",
+      "name": "Lorista H",
+      "mah": "KRKA, d.d., Словения",
+      "ceiling_price": 2.84,
+      "patient_copay": 1.54,
+      "pack_qty": 28.0,
+      "price_per_unit": 0.1014
+    },
+    "markup_ratio": 2.5,
+    "retail_savings_eur": 4.58,
+    "copay_savings_eur": 4.58,
+    "alternatives_count": 2
+  },
+  {
+    "inn": "Vildagliptin, Metformin",
+    "strength": "50 mg/1000 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "AF542",
+      "name": "Vilspox",
+      "mah": "Sandoz d.d., Словения",
+      "ceiling_price": 12.82,
+      "patient_copay": 10.15,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.4273
+    },
+    "cheapest": {
+      "id": "AF682",
+      "name": "Diptivil Duo",
+      "mah": "Msn Labs Europe Limited, Малта",
+      "ceiling_price": 10.68,
+      "patient_copay": 5.34,
+      "pack_qty": 60.0,
+      "price_per_unit": 0.178
+    },
+    "markup_ratio": 2.4,
+    "retail_savings_eur": 7.48,
+    "copay_savings_eur": 7.48,
+    "alternatives_count": 7
+  },
+  {
+    "inn": "Telmisartan, Hydrochlorothiazide",
+    "strength": "80 mg/12.5 mg",
+    "form": "Tablet",
+    "expensive": {
+      "id": "CG707",
+      "name": "Co-Telsart",
+      "mah": "Чайкафарма Висококачествените лекарства АД, България",
+      "ceiling_price": 9.7,
+      "patient_copay": 7.65,
+      "pack_qty": 28.0,
+      "price_per_unit": 0.3464
+    },
+    "cheapest": {
+      "id": "CG122",
+      "name": "Actelsar HCT",
+      "mah": "Actavis Group PTC ehf., Исландия",
+      "ceiling_price": 4.1,
+      "patient_copay": 2.05,
+      "pack_qty": 28.0,
+      "price_per_unit": 0.1464
+    },
+    "markup_ratio": 2.37,
+    "retail_savings_eur": 5.6,
+    "copay_savings_eur": 5.6,
+    "alternatives_count": 7
+  },
+  {
+    "inn": "Pitavastatin",
+    "strength": "4 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "CA110",
+      "name": "Pratin",
+      "mah": "Нобел Фарма ЕООД, България",
+      "ceiling_price": 24.38,
+      "patient_copay": 21.8,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.8127
+    },
+    "cheapest": {
+      "id": "CA097",
+      "name": "Lipocante",
+      "mah": "Stada Arzneimittel AG, Германия",
+      "ceiling_price": 10.33,
+      "patient_copay": 7.75,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.3443
+    },
+    "markup_ratio": 2.36,
+    "retail_savings_eur": 14.05,
+    "copay_savings_eur": 14.05,
+    "alternatives_count": 3
+  },
+  {
+    "inn": "Ezetimibe",
+    "strength": "10 mg",
+    "form": "Tablet",
+    "expensive": {
+      "id": "CG949",
+      "name": "Ezetimibe Actavis",
+      "mah": "Teva B.V., Нидерландия",
+      "ceiling_price": 16.67,
+      "patient_copay": 14.91,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.5557
+    },
+    "cheapest": {
+      "id": "CG994",
+      "name": "Ezen",
+      "mah": "Zentiva k.s., Чешка република",
+      "ceiling_price": 7.07,
+      "patient_copay": 5.31,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.2357
+    },
+    "markup_ratio": 2.36,
+    "retail_savings_eur": 9.6,
+    "copay_savings_eur": 9.6,
+    "alternatives_count": 3
+  },
+  {
+    "inn": "Valsartan, Hydrochlorothiazide",
+    "strength": "160 mg/12,5 mg",
+    "form": "Film-coated tablet",
+    "expensive": {
+      "id": "CG756",
+      "name": "Valsarcon-Co",
+      "mah": "Фармаконс АД, България",
+      "ceiling_price": 10.74,
+      "patient_copay": 8.46,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.358
+    },
+    "cheapest": {
+      "id": "CF884",
+      "name": "Valsavil Comp",
+      "mah": "Stada Arzneimittel AG, Германия",
+      "ceiling_price": 4.57,
+      "patient_copay": 2.29,
+      "pack_qty": 30.0,
+      "price_per_unit": 0.1523
+    },
+    "markup_ratio": 2.35,
+    "retail_savings_eur": 6.17,
+    "copay_savings_eur": 6.17,
+    "alternatives_count": 6
+  }
+]

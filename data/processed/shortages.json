@@ -1,0 +1,137 @@
+[
+  {
+    "id": "ban-prolia",
+    "match_type": "name",
+    "patterns": [
+      "prolia"
+    ],
+    "inn": "Denosumab",
+    "category": "Остеопороза (M05BX)",
+    "severity": "critical",
+    "status_bg": "Забрана за износ · Критичен недостиг",
+    "regions_affected_pct": 57,
+    "pharmacies_affected": "133 от 327 проверени аптеки (над 40%) · 58 отказа от склад",
+    "order_ref": "Заповед № РД-01-392/27.05.2026 г. на МЗ (чл. 217а, ал. 3 ЗЛПХМ)",
+    "reason": "Нерегулярни доставки и системни откази от складове на търговци на едро при риск от паралелен износ."
+  },
+  {
+    "id": "ban-mesalazine",
+    "match_type": "inn",
+    "patterns": [
+      "mesalazine"
+    ],
+    "inn": "Mesalazine",
+    "category": "Хронични чревни заболявания / Болест на Крон (A07EC)",
+    "severity": "critical",
+    "status_bg": "Забрана за износ · Недостиг в 50% от областите",
+    "regions_affected_pct": 50,
+    "pharmacies_affected": "90 аптеки с докладван недостиг (основно Salofalk 500 mg)",
+    "order_ref": "Заповед № РД-01-392/27.05.2026 г. на МЗ (чл. 217а, ал. 3 ЗЛПХМ)",
+    "reason": "Масови откази за доставка от търговци на едро към аптеки за улцерозен колит и болест на Крон."
+  },
+  {
+    "id": "ban-insulins",
+    "match_type": "name",
+    "patterns": [
+      "fiasp",
+      "insulatard",
+      "tresiba",
+      "mixtard",
+      "levemir",
+      "actrapid",
+      "humalog",
+      "novomix"
+    ],
+    "inn": "Insulin analogues (A10A)",
+    "category": "Диабет — Инсулини (A10A)",
+    "severity": "critical",
+    "status_bg": "Забрана за износ · Недостиг в 6–13 области",
+    "regions_affected_pct": 50,
+    "pharmacies_affected": "18% до 50% от областите в страната със забавени или намалени доставки",
+    "order_ref": "Заповед № РД-01-392/27.05.2026 г. на МЗ (чл. 217а, ал. 3 ЗЛПХМ)",
+    "reason": "Системни забавяния и доставки на по-малки количества на животоспасяващи инсулини поради паралелен износ."
+  },
+  {
+    "id": "ban-sglt2",
+    "match_type": "name",
+    "patterns": [
+      "forxiga",
+      "jardiance"
+    ],
+    "inn": "Dapagliflozin / Empagliflozin",
+    "category": "Диабет тип 2 — SGLT-2 инхибитори (A10BK)",
+    "severity": "high",
+    "status_bg": "Забрана за износ · Откази по складовете",
+    "regions_affected_pct": 21,
+    "pharmacies_affected": "Jardiance (21% от областите) и Forxiga (18% от областите)",
+    "order_ref": "Заповед № РД-01-392/27.05.2026 г. на МЗ (чл. 217а, ал. 3 ЗЛПХМ)",
+    "reason": "Сигнали за откази по складовете и затруднено снабдяване на аптеките."
+  },
+  {
+    "id": "ban-cefuroxime-susp",
+    "match_type": "inn_form",
+    "patterns": [
+      "cefuroxime"
+    ],
+    "form_patterns": [
+      "suspension",
+      "суспензия",
+      "granules",
+      "powder for oral"
+    ],
+    "inn": "Cefuroxime (суспензия)",
+    "category": "Детски антибиотици (J01)",
+    "severity": "high",
+    "status_bg": "Забрана за износ · Недостиг при детски форми",
+    "regions_affected_pct": 21,
+    "pharmacies_affected": "21% от областите с откази от складове и нерегулярни доставки",
+    "order_ref": "Заповед № РД-01-392/27.05.2026 г. на МЗ (чл. 217а, ал. 3 ЗЛПХМ)",
+    "reason": "Забавяния и откази на перорални суспензии с цефуроксим за деца."
+  },
+  {
+    "id": "ban-neorecormon",
+    "match_type": "name",
+    "patterns": [
+      "neorecormon"
+    ],
+    "inn": "Epoetin beta",
+    "category": "Бъбречна недостатъчност / Анемия (B03XA)",
+    "severity": "critical",
+    "status_bg": "Преустановени продажби до юни 2027 г. + Забрана за износ",
+    "regions_affected_pct": 100,
+    "pharmacies_affected": "Официално уведомление до ИАЛ по чл. 54 ЗЛПХМ (19.11.2025)",
+    "order_ref": "Заповед № РД-01-392/27.05.2026 г. на МЗ + Регистър ИАЛ чл. 54",
+    "reason": "Притежателят на разрешението е уведомил ИАЛ за преустановяване на продажбите до края на юни 2027 г."
+  },
+  {
+    "id": "ban-chemo",
+    "match_type": "inn",
+    "patterns": [
+      "ifosfamide",
+      "cyclophosphamide"
+    ],
+    "inn": "Ifosfamide / Cyclophosphamide",
+    "category": "Онкология / Химиотерапия (L01AA)",
+    "severity": "critical",
+    "status_bg": "Преустановени продажби до 31.03.2027 г. + Забрана за износ",
+    "regions_affected_pct": 100,
+    "pharmacies_affected": "Holoxan 2g и Endoxan 500mg — официално преустановени по чл. 54 ЗЛПХМ",
+    "order_ref": "Заповед № РД-01-392/27.05.2026 г. на МЗ + Регистър ИАЛ чл. 54",
+    "reason": "Временно преустановяване по производствени причини от 07.05.2026 г. до 31.03.2027 г."
+  },
+  {
+    "id": "ban-entyvio",
+    "match_type": "inn",
+    "patterns": [
+      "vedolizumab"
+    ],
+    "inn": "Vedolizumab (Entyvio)",
+    "category": "Моноклонални антитела — Крон / Колит (L04AG)",
+    "severity": "high",
+    "status_bg": "Забрана за износ · Нерегулярни доставки",
+    "regions_affected_pct": 35,
+    "pharmacies_affected": "Сигнали от пациенти към МЗ за липса в аптечната мрежа",
+    "order_ref": "Заповед № РД-01-392/27.05.2026 г. на МЗ (чл. 217а, ал. 3 ЗЛПХМ)",
+    "reason": "Установена нерегулярност в доставките на Entyvio при пациенти с улцерозен колит и болест на Крон."
+  }
+]

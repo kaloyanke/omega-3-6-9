@@ -1,0 +1,681 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-11-28T12:14:21Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 492916075,
+  "lat": 42.5060250,
+  "lon": 27.4748844,
+  "tags": {
+    "amenity": "pharmacy",
+    "healthcare": "pharmacy"
+  }
+},
+{
+  "type": "node",
+  "id": 1154180270,
+  "lat": 42.4634922,
+  "lon": 27.4167270,
+  "tags": {
+    "amenity": "pharmacy",
+    "healthcare": "pharmacy"
+  }
+},
+{
+  "type": "node",
+  "id": 1154210276,
+  "lat": 42.4618482,
+  "lon": 27.4147532,
+  "tags": {
+    "amenity": "pharmacy",
+    "name": "Лавър 2"
+  }
+},
+{
+  "type": "node",
+  "id": 2496358959,
+  "lat": 42.5032702,
+  "lon": 27.4748098,
+  "tags": {
+    "amenity": "pharmacy",
+    "brand": "SOpharmacy",
+    "brand:wikidata": "Q108852081",
+    "contact:email": "e-shop@sopharmacy.bg",
+    "contact:facebook": "https://www.facebook.com/aptekisopharmacy",
+    "contact:phone": "+359 88 274 0013",
+    "contact:website": "https://sopharmacy.bg/bg",
+    "healthcare": "pharmacy",
+    "name": "Sopharmacy",
+    "opening_hours": "Mo-Fr 08:00-21:00; Sa-Su 09:00-21:00"
+  }
+},
+{
+  "type": "node",
+  "id": 3363019095,
+  "lat": 42.4927069,
+  "lon": 27.4642947,
+  "tags": {
+    "addr:city": "Бургас",
+    "alt_name": "Аптека",
+    "amenity": "pharmacy",
+    "name": "Ирис",
+    "opening_hours": "24/7"
+  }
+},
+{
+  "type": "node",
+  "id": 3363019097,
+  "lat": 42.4936787,
+  "lon": 27.4714574,
+  "tags": {
+    "addr:city": "Бургас",
+    "amenity": "pharmacy",
+    "healthcare": "pharmacy",
+    "name": "Кедър"
+  }
+},
+{
+  "type": "node",
+  "id": 3374175505,
+  "lat": 42.4909844,
+  "lon": 27.4708306,
+  "tags": {
+    "amenity": "pharmacy",
+    "healthcare": "pharmacy"
+  }
+},
+{
+  "type": "node",
+  "id": 3383899541,
+  "lat": 42.5028292,
+  "lon": 27.4790581,
+  "tags": {
+    "amenity": "pharmacy",
+    "name": "Алекс"
+  }
+},
+{
+  "type": "node",
+  "id": 3410654961,
+  "lat": 42.5046260,
+  "lon": 27.4597850,
+  "tags": {
+    "addr:city": "Бургас",
+    "addr:housenumber": "162",
+    "addr:postcode": "8000",
+    "addr:street": "Цар Калоян",
+    "amenity": "pharmacy",
+    "name": "Агро Аптека",
+    "phone": "+359 56 815 389"
+  }
+},
+{
+  "type": "node",
+  "id": 3422743890,
+  "lat": 42.5223017,
+  "lon": 27.4611798,
+  "tags": {
+    "amenity": "pharmacy",
+    "healthcare": "pharmacy"
+  }
+},
+{
+  "type": "node",
+  "id": 3837567324,
+  "lat": 42.4962179,
+  "lon": 27.4674567,
+  "tags": {
+    "amenity": "pharmacy",
+    "check_date": "2026-10-04",
+    "healthcare": "pharmacy",
+    "internet_access": "no",
+    "opening_hours": "off",
+    "payment:cards": "no",
+    "payment:cash": "yes",
+    "payment:credit_cards": "no",
+    "payment:debit_cards": "no",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 4026403365,
+  "lat": 42.5098623,
+  "lon": 27.4695002,
+  "tags": {
+    "addr:city": "Бургас",
+    "addr:housenumber": "48",
+    "addr:postcode": "8001",
+    "addr:street": "Батак",
+    "amenity": "pharmacy",
+    "dispensing": "yes",
+    "healthcare": "pharmacy",
+    "name": "Newline pharmacy",
+    "name:ar": "صيدلية نيولاين",
+    "name:ru": "Нюлайн фармаси"
+  }
+},
+{
+  "type": "node",
+  "id": 4327209616,
+  "lat": 42.5116630,
+  "lon": 27.4674991,
+  "tags": {
+    "addr:city": "Бургас",
+    "amenity": "pharmacy",
+    "name": "Дрогерия ИРИС"
+  }
+},
+{
+  "type": "node",
+  "id": 4519424967,
+  "lat": 42.4989076,
+  "lon": 27.4700991,
+  "tags": {
+    "amenity": "pharmacy",
+    "brand": "Фрамар",
+    "brand:wikidata": "Q108852095",
+    "healthcare": "pharmacy",
+    "int_name": "Framar",
+    "name": "Фрамар",
+    "name:bg": "Фрамар"
+  }
+},
+{
+  "type": "node",
+  "id": 4678278542,
+  "lat": 42.4935947,
+  "lon": 27.4710107,
+  "tags": {
+    "addr:city": "Бургас",
+    "amenity": "pharmacy",
+    "brand": "SOpharmacy",
+    "brand:wikidata": "Q108852081",
+    "contact:email": "e-shop@sopharmacy.bg",
+    "contact:facebook": "https://www.facebook.com/aptekisopharmacy",
+    "contact:phone": "+359 88 274 0013",
+    "contact:website": "https://sopharmacy.bg/bg",
+    "healthcare": "pharmacy",
+    "name": "SOpharmacy",
+    "opening_hours": "Mo-Fr 08:00-20:00; Sa-Su 09:00-20:00"
+  }
+},
+{
+  "type": "node",
+  "id": 5203059021,
+  "lat": 42.5200065,
+  "lon": 27.4513466,
+  "tags": {
+    "addr:postcode": "8005",
+    "addr:street": "Тракия",
+    "amenity": "pharmacy",
+    "name": "Аптека Пулс",
+    "name:en": "Puls",
+    "opening_hours": "24/7"
+  }
+},
+{
+  "type": "node",
+  "id": 5444150887,
+  "lat": 42.4991611,
+  "lon": 27.4789232,
+  "tags": {
+    "amenity": "pharmacy",
+    "name": "Аптека Аква Р",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5444176562,
+  "lat": 42.5006737,
+  "lon": 27.4738279,
+  "tags": {
+    "addr:housenumber": "98",
+    "addr:street": "Оборище",
+    "amenity": "pharmacy",
+    "email": "customers@arteka.bg",
+    "name": "Аптека Линк+",
+    "website": "https://www.arteka.bg/"
+  }
+},
+{
+  "type": "node",
+  "id": 6634635224,
+  "lat": 42.4633448,
+  "lon": 27.4101530,
+  "tags": {
+    "amenity": "pharmacy",
+    "brand": "Ceiba",
+    "brand:wikidata": "Q137431363",
+    "dispensing": "yes",
+    "healthcare": "pharmacy",
+    "name": "Ceiba"
+  }
+},
+{
+  "type": "node",
+  "id": 8655710129,
+  "lat": 42.4933553,
+  "lon": 27.4654877,
+  "tags": {
+    "amenity": "pharmacy",
+    "healthcare": "pharmacy",
+    "name": "Лили"
+  }
+},
+{
+  "type": "node",
+  "id": 8867800802,
+  "lat": 42.5273553,
+  "lon": 27.4674579,
+  "tags": {
+    "amenity": "pharmacy",
+    "brand": "Фрамар",
+    "brand:wikidata": "Q108852095",
+    "healthcare": "pharmacy",
+    "int_name": "Framar",
+    "name": "Фрамар",
+    "name:bg": "Фрамар"
+  }
+},
+{
+  "type": "node",
+  "id": 9111338246,
+  "lat": 42.5309815,
+  "lon": 27.4572092,
+  "tags": {
+    "amenity": "pharmacy",
+    "brand": "Фрамар",
+    "brand:wikidata": "Q108852095",
+    "healthcare": "pharmacy",
+    "int_name": "Framar",
+    "name": "Фрамар",
+    "name:bg": "Фрамар"
+  }
+},
+{
+  "type": "node",
+  "id": 9384579523,
+  "lat": 42.4944075,
+  "lon": 27.4722657,
+  "tags": {
+    "amenity": "pharmacy",
+    "brand": "SOpharmacy",
+    "brand:wikidata": "Q108852081",
+    "check_date": "2022-11-04",
+    "contact:email": "e-shop@sopharmacy.bg",
+    "contact:facebook": "https://www.facebook.com/aptekisopharmacy",
+    "contact:phone": "+359 88 274 0013",
+    "contact:website": "https://sopharmacy.bg/bg",
+    "healthcare": "pharmacy",
+    "name": "SOpharmacy",
+    "opening_hours": "Mo-Fr 08:00-21:00; Sa-Su 09:00-21:00",
+    "payment:mastercard": "yes",
+    "payment:visa": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 9871791041,
+  "lat": 42.4932054,
+  "lon": 27.4637572,
+  "tags": {
+    "amenity": "pharmacy",
+    "healthcare": "pharmacy",
+    "name": "Нота Бене"
+  }
+},
+{
+  "type": "node",
+  "id": 10154537264,
+  "lat": 42.5229984,
+  "lon": 27.4622531,
+  "tags": {
+    "amenity": "pharmacy",
+    "check_date": "2022-11-03",
+    "healthcare": "pharmacy",
+    "name": "Афиа",
+    "opening_hours": "Mo-Sa 08:00-20:00; Su 09:00-19:00"
+  }
+},
+{
+  "type": "node",
+  "id": 10154537274,
+  "lat": 42.5281228,
+  "lon": 27.4634001,
+  "tags": {
+    "amenity": "pharmacy",
+    "check_date": "2022-11-03",
+    "healthcare": "pharmacy",
+    "name": "Аптека Астра",
+    "opening_hours": "Mo-Sa 08:00-20:00; Su 08:00-13:00"
+  }
+},
+{
+  "type": "node",
+  "id": 10157385983,
+  "lat": 42.4940776,
+  "lon": 27.4779836,
+  "tags": {
+    "amenity": "pharmacy",
+    "check_date": "2022-11-04",
+    "healthcare": "pharmacy"
+  }
+},
+{
+  "type": "node",
+  "id": 10157385998,
+  "lat": 42.4938571,
+  "lon": 27.4757920,
+  "tags": {
+    "amenity": "pharmacy",
+    "check_date": "2022-11-04",
+    "healthcare": "pharmacy",
+    "name:signed": "no",
+    "opening_hours": "09:00-20:00",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 10157390121,
+  "lat": 42.4963766,
+  "lon": 27.4708668,
+  "tags": {
+    "amenity": "pharmacy",
+    "brand": "Subra",
+    "brand:wikidata": "Q118120555",
+    "check_date": "2022-11-04",
+    "healthcare": "pharmacy",
+    "name": "Subra",
+    "name:bg": "Субра",
+    "name:en": "Subra",
+    "opening_hours": "09:00-20:00"
+  }
+},
+{
+  "type": "node",
+  "id": 10232770719,
+  "lat": 42.5272446,
+  "lon": 27.4670461,
+  "tags": {
+    "amenity": "pharmacy",
+    "brand": "Марешки",
+    "brand:wikidata": "Q108852051",
+    "healthcare": "pharmacy",
+    "int_name": "Mareshki",
+    "name": "Марешки",
+    "name:bg": "Марешки"
+  }
+},
+{
+  "type": "node",
+  "id": 10316940680,
+  "lat": 42.5007159,
+  "lon": 27.4615097,
+  "tags": {
+    "amenity": "pharmacy",
+    "name": "Хеликс"
+  }
+},
+{
+  "type": "node",
+  "id": 11792549423,
+  "lat": 42.5042970,
+  "lon": 27.4685759,
+  "tags": {
+    "amenity": "pharmacy",
+    "name": "Арника",
+    "opening_hours": "Mo-Sa 08:00-20:00"
+  }
+},
+{
+  "type": "node",
+  "id": 12101753345,
+  "lat": 42.4956881,
+  "lon": 27.4648321,
+  "tags": {
+    "amenity": "pharmacy",
+    "name": "TSM Pharma"
+  }
+},
+{
+  "type": "node",
+  "id": 12124080243,
+  "lat": 42.5147061,
+  "lon": 27.4649379,
+  "tags": {
+    "amenity": "pharmacy",
+    "healthcare": "pharmacy",
+    "opening_hours": "07:00-20:00"
+  }
+},
+{
+  "type": "node",
+  "id": 12344072261,
+  "lat": 42.4981294,
+  "lon": 27.4652530,
+  "tags": {
+    "amenity": "pharmacy",
+    "name": "Афиа",
+    "name:en": "Afya"
+  }
+},
+{
+  "type": "node",
+  "id": 12388506941,
+  "lat": 42.5016504,
+  "lon": 27.4671378,
+  "tags": {
+    "amenity": "pharmacy",
+    "name": "Афиа",
+    "name:en": "Afya"
+  }
+},
+{
+  "type": "node",
+  "id": 12522335415,
+  "lat": 42.5044340,
+  "lon": 27.4736145,
+  "tags": {
+    "amenity": "pharmacy",
+    "name": "Ветеринарна аптека"
+  }
+},
+{
+  "type": "node",
+  "id": 12587144009,
+  "lat": 42.5035963,
+  "lon": 27.4727293,
+  "tags": {
+    "amenity": "pharmacy",
+    "brand": "Фрамар",
+    "brand:wikidata": "Q108852095",
+    "name": "Фрамар"
+  }
+},
+{
+  "type": "node",
+  "id": 12927130358,
+  "lat": 42.5184494,
+  "lon": 27.4573024,
+  "tags": {
+    "amenity": "pharmacy",
+    "brand": "SOpharmacy",
+    "brand:wikidata": "Q108852081",
+    "contact:email": "e-shop@sopharmacy.bg",
+    "contact:facebook": "https://www.facebook.com/aptekisopharmacy",
+    "contact:phone": "+359 88 274 0013",
+    "contact:website": "https://sopharmacy.bg/bg",
+    "healthcare": "pharmacy",
+    "name": "SOpharmacy",
+    "opening_hours": "Mo-Fr 08:00-20:00; Sa-Su 09:00-19:00"
+  }
+},
+{
+  "type": "node",
+  "id": 13478878915,
+  "lat": 42.5120086,
+  "lon": 27.4557593,
+  "tags": {
+    "amenity": "pharmacy",
+    "brand": "SOpharmacy",
+    "brand:wikidata": "Q108852081",
+    "contact:email": "contact@sopharmacy.bg",
+    "contact:facebook": "https://www.facebook.com/aptekisopharmacy",
+    "contact:instagram": "https://www.instagram.com/sopharmacybg",
+    "contact:linkedin": "https://www.linkedin.com/company/аптеки-sopharmacy",
+    "contact:phone": "+359 88 274 0013",
+    "contact:website": "https://sopharmacy.bg/bg",
+    "contact:youtube": "https://www.youtube.com/@sopharmacybulgaria2103",
+    "healthcare": "pharmacy",
+    "name": "SOpharmacy",
+    "opening_hours": "Mo-Su 09:00-20:00"
+  }
+},
+{
+  "type": "node",
+  "id": 13622306680,
+  "lat": 42.5024404,
+  "lon": 27.4668047,
+  "tags": {
+    "amenity": "pharmacy",
+    "brand": "SOpharmacy",
+    "brand:wikidata": "Q108852081",
+    "email": "e-shop@sopharmacy.bg",
+    "facebook": "https://www.facebook.com/aptekisopharmacy",
+    "healthcare": "pharmacy",
+    "name": "SOpharmacy",
+    "opening_hours": "Mo-Fr 08:00-20:00; Sa-Su 09:00-20:00",
+    "phone": "+359 88 274 0013",
+    "website": "https://sopharmacy.bg/bg"
+  }
+},
+{
+  "type": "node",
+  "id": 13622306684,
+  "lat": 42.5200906,
+  "lon": 27.4665659,
+  "tags": {
+    "amenity": "pharmacy",
+    "brand": "SOpharmacy",
+    "brand:wikidata": "Q108852081",
+    "email": "e-shop@sopharmacy.bg",
+    "facebook": "https://www.facebook.com/aptekisopharmacy",
+    "healthcare": "pharmacy",
+    "name": "SOpharmacy",
+    "opening_hours": "Mo-Fr 08:00-20:00; Sa-Su 09:00-20:00",
+    "phone": "+359 88 274 0013",
+    "website": "https://sopharmacy.bg/bg"
+  }
+},
+{
+  "type": "node",
+  "id": 13622306685,
+  "lat": 42.4632646,
+  "lon": 27.4194477,
+  "tags": {
+    "amenity": "pharmacy",
+    "brand": "SOpharmacy",
+    "brand:wikidata": "Q108852081",
+    "email": "e-shop@sopharmacy.bg",
+    "facebook": "https://www.facebook.com/aptekisopharmacy",
+    "healthcare": "pharmacy",
+    "name": "SOpharmacy",
+    "opening_hours": "Mo-Fr 07:30-20:00; Sa-Su 09:00-20:00",
+    "phone": "+359 88 274 0013",
+    "website": "https://sopharmacy.bg/bg"
+  }
+},
+{
+  "type": "node",
+  "id": 13622306686,
+  "lat": 42.5223285,
+  "lon": 27.4498155,
+  "tags": {
+    "amenity": "pharmacy",
+    "brand": "SOpharmacy",
+    "brand:wikidata": "Q108852081",
+    "email": "e-shop@sopharmacy.bg",
+    "facebook": "https://www.facebook.com/aptekisopharmacy",
+    "healthcare": "pharmacy",
+    "name": "SOpharmacy",
+    "opening_hours": "Mo-Fr 08:00-20:00; Sa-Su 09:00-20:00",
+    "phone": "+359 88 274 0013",
+    "website": "https://sopharmacy.bg/bg"
+  }
+},
+{
+  "type": "node",
+  "id": 13622312624,
+  "lat": 42.5319618,
+  "lon": 27.4611975,
+  "tags": {
+    "amenity": "pharmacy",
+    "brand": "SOpharmacy",
+    "brand:wikidata": "Q108852081",
+    "email": "e-shop@sopharmacy.bg",
+    "facebook": "https://www.facebook.com/aptekisopharmacy",
+    "healthcare": "pharmacy",
+    "name": "SOpharmacy",
+    "opening_hours": "Mo-Sa 08:00-21:00; Su 09:00-20:00",
+    "phone": "+359 88 274 0013",
+    "website": "https://sopharmacy.bg/bg"
+  }
+},
+{
+  "type": "node",
+  "id": 13622312654,
+  "lat": 42.4635337,
+  "lon": 27.4100223,
+  "tags": {
+    "amenity": "pharmacy",
+    "brand": "SOpharmacy",
+    "brand:wikidata": "Q108852081",
+    "email": "e-shop@sopharmacy.bg",
+    "facebook": "https://www.facebook.com/aptekisopharmacy",
+    "healthcare": "pharmacy",
+    "name": "SOpharmacy",
+    "opening_hours": "Mo-Sa 08:00-20:30; Su 09:00-20:00",
+    "phone": "+359 88 274 0013",
+    "website": "https://sopharmacy.bg/bg"
+  }
+},
+{
+  "type": "node",
+  "id": 13622312658,
+  "lat": 42.5151899,
+  "lon": 27.4505284,
+  "tags": {
+    "amenity": "pharmacy",
+    "brand": "SOpharmacy",
+    "brand:wikidata": "Q108852081",
+    "email": "e-shop@sopharmacy.bg",
+    "facebook": "https://www.facebook.com/aptekisopharmacy",
+    "healthcare": "pharmacy",
+    "name": "SOpharmacy",
+    "opening_hours": "Mo-Sa 08:00-21:00; Su 09:00-21:00",
+    "phone": "+359 88 274 0013",
+    "website": "https://sopharmacy.bg/bg"
+  }
+},
+{
+  "type": "node",
+  "id": 14240643730,
+  "lat": 42.4962852,
+  "lon": 27.4630161,
+  "tags": {
+    "amenity": "pharmacy",
+    "healthcare": "pharmacy"
+  }
+}
+
+  ]
+}
