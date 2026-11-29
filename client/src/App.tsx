@@ -10,6 +10,7 @@ import {
   Coins,
   ExternalLink,
   Pill,
+  Presentation,
 } from 'lucide-react';
 import { api } from './api';
 import type { ActiveTab, Drug, Stats } from './types';
@@ -20,8 +21,14 @@ import { ShortagesTab } from './components/ShortagesTab';
 import { CheckerComplaintTab } from './components/CheckerComplaintTab';
 import { MapTab } from './components/MapTab';
 import { DrugModal } from './components/DrugModal';
+import { PresentationPage } from './components/PresentationPage';
+
+function isPresentationPath() {
+  return typeof window !== 'undefined' && window.location.pathname.startsWith('/presentation');
+}
 
 export default function App() {
+  const [showPresentation, setShowPresentation] = useState<boolean>(isPresentationPath);
   const [tab, setTab] = useState<ActiveTab>('search');
   const [stats, setStats] = useState<Stats | null>(null);
   const [selectedDrugId, setSelectedDrugId] = useState<string | null>(null);
@@ -44,6 +51,29 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('elder-mode', elderMode);
   }, [elderMode]);
+
+  useEffect(() => {
+    const onPop = () => setShowPresentation(isPresentationPath());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  function openPresentation() {
+    window.history.pushState({}, '', '/presentation');
+    setShowPresentation(true);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }
+
+  function enterApp(targetTab: ActiveTab = 'search') {
+    window.history.pushState({}, '', '/');
+    setTab(targetTab);
+    setShowPresentation(false);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }
+
+  if (showPresentation) {
+    return <PresentationPage stats={stats} onEnterApp={enterApp} />;
+  }
 
   const navItems: { id: ActiveTab; label: string; badge?: string | number; icon: typeof Search }[] = [
     { id: 'search', label: 'Търси лекарство', icon: Search },
@@ -76,8 +106,15 @@ export default function App() {
             </div>
           </button>
 
-          {/* Soft Accessibility & Currency Controls */}
+          {/* Soft Accessibility, Currency & Presentation Controls */}
           <div className="flex items-center gap-2">
+            <button
+              onClick={openPresentation}
+              title="Отвори интерактивната презентация на проекта"
+              className="soft-btn px-3 py-1.5 text-xs font-semibold border bg-slate-900 text-white border-slate-900 hover:bg-slate-800 flex items-center gap-1.5"
+            >
+              <Presentation className="w-3.5 h-3.5 text-teal-300" /> Презентация
+            </button>
             <button
               onClick={() => setShowBgn((v) => !v)}
               title="Покажи и еквивалент в лева (1 € = 1.95583 лв.)"

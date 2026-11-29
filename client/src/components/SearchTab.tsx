@@ -96,7 +96,7 @@ export function SearchTab({ stats, showBgn, onSelectDrug, onSwitchTab }: Props) 
       <div className="rounded-3xl overflow-hidden border border-teal-200/70 shadow-sm">
         <PestlePharmacyHero
           height="clamp(430px, 56svh, 490px)"
-          word="Цени."
+          word="Цени"
           description={`Официални ценови тавани за ${
             stats?.total_active_drugs.toLocaleString('bg-BG') || '4 177'
           } лекарства — и с рецепта (НЗОК), и без рецепта (ОТС). Намери до ${
