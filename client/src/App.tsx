@@ -22,6 +22,7 @@ import { CheckerComplaintTab } from './components/CheckerComplaintTab';
 import { MapTab } from './components/MapTab';
 import { DrugModal } from './components/DrugModal';
 import { PresentationPage } from './components/PresentationPage';
+import { AssistantPanel } from './components/AssistantPanel';
 
 function isPresentationPath() {
   return typeof window !== 'undefined' && window.location.pathname.startsWith('/presentation');
@@ -268,6 +269,20 @@ export default function App() {
         onOpenMapWithDrug={(drug) => {
           setMapDrug(drug);
           setTab('map');
+        }}
+      />
+      {/* Grounded Local Smart Assistant */}
+      <AssistantPanel
+        onSelectDrug={(id) => setSelectedDrugId(id)}
+        onQuickAction={(targetTab, drug) => {
+          if (drug && targetTab === 'checker') {
+            setCheckerDrug(drug);
+            setCheckerMode(drug.shortage ? 'shortage' : 'overcharge');
+          }
+          if (drug && targetTab === 'map') {
+            setMapDrug(drug);
+          }
+          setTab(targetTab);
         }}
       />
     </div>

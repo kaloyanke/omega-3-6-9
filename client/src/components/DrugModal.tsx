@@ -10,7 +10,7 @@ import {
   CheckCircle2,
   ExternalLink,
 } from 'lucide-react';
-import { api, fmtPrice, fmtShortPrice, BGN_RATE, pharmacySearchLinks } from '../api';
+import { api, fmtPrice, fmtShortPrice, BGN_RATE, pharmacySearchLinks, cleanPharmacyQuery } from '../api';
 import type { Drug, DrugDetailResponse } from '../types';
 
 interface Props {
@@ -286,20 +286,37 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
                   </button>
                 </div>
 
-                {/* Live Online Pharmacy Price & Stock Check Links */}
-                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                  <span>Провери актуална онлайн цена и наличност директно в аптеки:</span>
-                  {pharmacySearchLinks(d.name).map((link) => (
-                    <a
-                      key={link.label}
-                      href={link.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="rounded-lg bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 border border-slate-200 px-2.5 py-1 font-medium inline-flex items-center gap-1 transition"
-                    >
-                      {link.label} <ExternalLink className="w-3 h-3" />
-                    </a>
-                  ))}
+                {/* Live Online Pharmacy Price & Stock Check Links (clean query without manufacturer suffix) */}
+                <div className="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-3.5 space-y-2 text-xs text-slate-600">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span>
+                      {d.is_otc ? (
+                        <>
+                          Провери жива цена и наличност за{' '}
+                          <strong className="text-slate-900">„{cleanPharmacyQuery(d.name, d.strength, d.inn)}“</strong>:
+                        </>
+                      ) : (
+                        <>
+                          Провери информация за{' '}
+                          <strong className="text-slate-900">„{cleanPharmacyQuery(d.name, d.strength, d.inn)}“</strong>{' '}
+                          (по рецепта се продава само на място в аптека):
+                        </>
+                      )}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {pharmacySearchLinks(d.name, d.strength, d.inn).map((link) => (
+                      <a
+                        key={link.label}
+                        href={link.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-lg bg-white hover:bg-teal-50 text-slate-700 hover:text-teal-800 border border-slate-200 hover:border-teal-300 px-2.5 py-1.5 font-semibold inline-flex items-center gap-1 transition"
+                      >
+                        {link.label} <ExternalLink className="w-3 h-3" />
+                      </a>
+                    ))}
+                  </div>
                 </div>
               </div>
 

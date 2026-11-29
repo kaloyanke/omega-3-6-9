@@ -231,4 +231,23 @@ export interface ComplaintResult {
   legalTip: string;
 }
 
+export interface PharmacyLink {
+  label: string;
+  url: string;
+  direct?: boolean;
+}
+
+export interface AssistantResponse {
+  answer: string;
+  sources: string[];
+  clean_query?: string;
+  drugs: Drug[];
+  pharmacy_links: PharmacyLink[];
+  quick_action?: {
+    label: string;
+    tab: ActiveTab;
+    drug?: Drug;
+  };
+}
+
 export type ActiveTab = 'search' | 'ripoffs' | 'dec1' | 'shortages' | 'checker' | 'map';

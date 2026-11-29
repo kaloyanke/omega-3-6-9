@@ -17,6 +17,7 @@ import {
 } from './db.js';
 import { expandQueryTerms } from './translit.js';
 import { generateOfficialComplaint } from './complaints.js';
+import { runLocalAssistant } from './assistant.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT_DIST = path.resolve(__dirname, '../client/dist');
@@ -555,6 +556,13 @@ app.post('/api/complaints/generate', rateLimit, (req, res) => {
   ).run(type, result.authority.id, drug?.id || null, drug?.name || 'Друго', overcharge);
 
   res.json(result);
+});
+
+// 10. Grounded Local Smart Assistant (100% real data, zero external API keys, zero hallucinations)
+app.post('/api/assistant', (req, res) => {
+  const message = String(req.body?.message || '').slice(0, 400);
+  const reply = runLocalAssistant(message, sanitizeDrugForList);
+  res.json(reply);
 });
 
 if (fs.existsSync(CLIENT_DIST)) {

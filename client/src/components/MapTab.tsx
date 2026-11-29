@@ -15,7 +15,7 @@ import {
   ExternalLink,
   Search,
 } from 'lucide-react';
-import { api, fmtPrice, fmtShortPrice, pharmacySearchLinks } from '../api';
+import { api, fmtPrice, fmtShortPrice, pharmacySearchLinks, cleanPharmacyQuery } from '../api';
 import type { Pharmacy, Drug, Sighting } from '../types';
 
 type RankMode = 'cheapest' | 'closest' | 'balanced';
@@ -738,18 +738,23 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
         </p>
         {(chosenDrug || drugQuery.trim().length >= 2) && (
           <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-            <span className="font-semibold text-sky-900">Провери онлайн наличност за „{chosenDrug?.name || drugQuery.trim()}“:</span>
-            {pharmacySearchLinks(chosenDrug?.name || drugQuery.trim()).map((link) => (
-              <a
-                key={link.label}
-                href={link.url}
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-lg bg-white hover:bg-sky-100 text-sky-900 border border-sky-200 px-2.5 py-1 font-semibold inline-flex items-center gap-1 transition"
-              >
-                {link.label} <ExternalLink className="w-3 h-3" />
-              </a>
-            ))}
+            <span className="font-semibold text-sky-900">
+              Провери онлайн наличност за „
+              {cleanPharmacyQuery(chosenDrug?.name || drugQuery.trim(), chosenDrug?.strength || '', chosenDrug?.inn || '')}“:
+            </span>
+            {pharmacySearchLinks(chosenDrug?.name || drugQuery.trim(), chosenDrug?.strength || '', chosenDrug?.inn || '').map(
+              (link) => (
+                <a
+                  key={link.label}
+                  href={link.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-lg bg-white hover:bg-sky-100 text-sky-900 border border-sky-200 px-2.5 py-1 font-semibold inline-flex items-center gap-1 transition"
+                >
+                  {link.label} <ExternalLink className="w-3 h-3" />
+                </a>
+              )
+            )}
           </div>
         )}
       </section>

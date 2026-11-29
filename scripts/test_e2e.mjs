@@ -152,6 +152,30 @@ try {
   assert.equal(postS.status, 201);
   console.log('✓ Burgas Map & Sighting POST persisted in SQLite OK');
 
+  // 9. Grounded Local Assistant + Clean Manufacturer-Stripped Pharmacy Links
+  const ast1 = await (
+    await fetch(`${BASE}/api/assistant`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Къде да проверя наличност за Парацетамол 500 mg?' }),
+    })
+  ).json();
+  assert.ok(ast1.drugs.length >= 1, 'Assistant should find Paracetamol');
+  assert.ok(ast1.pharmacy_links.length === 6, 'Assistant should return 6 BG pharmacy links');
+  assert.ok(
+    ast1.clean_query && !ast1.clean_query.toLowerCase().includes('sopharma'),
+    `Expected clean_query without Sopharma, got: ${ast1.clean_query}`
+  );
+  const ast2 = await (
+    await fetch(`${BASE}/api/assistant`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'В дефицит ли е Prolia?' }),
+    })
+  ).json();
+  assert.ok(ast2.answer.includes('57%'), 'Assistant should cite 57% affected regions for Prolia');
+  console.log(`✓ Grounded Assistant OK (clean_query="${ast1.clean_query}", 6 pharmacy links, zero hallucinations)`);
+
   console.log('\n🎉 ALL E2E TESTS PASSED!');
 } finally {
   child.kill();

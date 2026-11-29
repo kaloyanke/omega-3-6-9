@@ -675,6 +675,38 @@ export function PresentationPage({ stats, onEnterApp }: Props) {
             </Reveal>
           </div>
 
+          {/* Roadmap Strip (Honest Next Steps for LiberHack Q&A) */}
+          <Reveal delayMs={180}>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-7 space-y-4">
+              <div className="text-xs font-bold uppercase tracking-widest text-amber-300">
+                Следващи стъпки (Roadmap)
+              </div>
+              <div className="grid gap-4 md:grid-cols-3 text-sm">
+                <div className="space-y-1">
+                  <div className="font-bold text-white">1. Локален асистент (вече активен)</div>
+                  <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                    Отговаря на български директно от официалните 4 177 лекарства и генерира чисти линкове към 6 БГ
+                    вериги — без халюцинации.
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <div className="font-bold text-white">2. AI + OCR на касов бон</div>
+                  <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                    Снимка на касовата бележка автоматично разпознава лекарството, цената и аптеката и проверява чл. 261а
+                    ЗЛПХМ за 2 секунди.
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <div className="font-bold text-white">3. Отворено СЕСПА API</div>
+                  <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                    Готова архитектура за мигновена интеграция на живи наличности, щом държавата отвори публично данните
+                    на СЕСПА за гражданите.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+
           {/* Closing Punchline & Live Demo Launcher */}
           <Reveal delayMs={200}>
             <div className="rounded-3xl border border-teal-400/35 bg-gradient-to-br from-teal-950/90 via-slate-900 to-slate-900 p-8 sm:p-12 space-y-8">

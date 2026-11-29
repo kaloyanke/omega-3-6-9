@@ -9,9 +9,14 @@ import type {
   Sighting,
   PriceCheckResult,
   ComplaintResult,
+  AssistantResponse,
+  PharmacyLink,
 } from './types';
 
 export const BGN_RATE = 1.95583;
+
+const MANUFACTURER_WORDS =
+  /\b(sopharma|accord|teva|stada|actavis|sandoz|krka|zentiva|alkaloid|mylan|viatris|tchaikapharma|adipharm|balkanpharma|genericon|polpharma|medochemie|unipharm|nobel|lek|aurobindo|ecopharm|danhson|inbiotech|chemax|antibiotic|berlin-?chemie|hexal|ratiopharm|sanofi|pfizer|bayer|novartis|roche|merck|servier|astrazeneca|abbott|glaxo|gsk|msd|lilly|boehringer|takeda|chiesi|menarini|ferrer|gedeon|richter|pharma)\b/gi;
 
 export function fmtPrice(eur: number | null | undefined, showBgn = true): string {
   if (eur === null || eur === undefined || Number.isNaN(eur)) return '—';
@@ -25,12 +30,35 @@ export function fmtShortPrice(eur: number | null | undefined): string {
   return `${eur.toFixed(2)} €`;
 }
 
-export function pharmacySearchLinks(drugName: string) {
-  const q = encodeURIComponent(drugName.trim());
+/** Strips manufacturer suffixes like "Sopharma", "Accord", "Teva" and adds clean numeric strength (e.g. "Paracetamol 500 mg"). */
+export function cleanPharmacyQuery(drugName: string, strength = '', inn = ''): string {
+  const raw = drugName.trim();
+  let cleaned = raw.replace(MANUFACTURER_WORDS, ' ').replace(/\s+/g, ' ').trim();
+  if (cleaned.length < 3 && inn) {
+    cleaned = inn.split(/[+/,]/)[0].trim();
+  }
+  if (!cleaned) cleaned = raw;
+
+  const doseMatch = strength.match(/\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|ml|iu|ui|%)/i);
+  if (doseMatch) {
+    const cleanDose = doseMatch[0].replace(/\s+/g, ' ').trim();
+    if (!cleaned.toLowerCase().includes(cleanDose.toLowerCase())) {
+      cleaned = `${cleaned} ${cleanDose}`;
+    }
+  }
+  return cleaned;
+}
+
+export function pharmacySearchLinks(drugName: string, strength = '', inn = ''): PharmacyLink[] {
+  const clean = cleanPharmacyQuery(drugName, strength, inn);
+  const q = encodeURIComponent(clean);
   return [
-    { label: 'SOpharmacy', url: `https://sopharmacy.bg/bg/search/?text=${q}` },
-    { label: 'Аптеки Subra', url: `https://subra.bg/bg/product-search-listings?search=${q}` },
-    { label: 'Аптеки Framar', url: `https://apteka.framar.bg/search?q=${q}` },
+    { label: 'Remedium', url: `https://remedium.bg/catalogsearch/result/?q=${q}`, direct: true },
+    { label: 'Galen', url: `https://galen.bg/catalogsearch/result/?q=${q}`, direct: true },
+    { label: 'SOpharmacy', url: `https://www.google.com/search?q=${encodeURIComponent(`site:sopharmacy.bg ${clean}`)}` },
+    { label: 'Subra', url: `https://www.google.com/search?q=${encodeURIComponent(`site:subra.bg ${clean}`)}` },
+    { label: 'Framar', url: `https://www.google.com/search?q=${encodeURIComponent(`site:apteka.framar.bg ${clean}`)}` },
+    { label: 'Аптеки 36.6', url: `https://www.google.com/search?q=${encodeURIComponent(`site:366.bg ${clean}`)}` },
   ];
 }
 
@@ -124,5 +152,12 @@ export const api = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
+    }),
+
+  askAssistant: (message: string) =>
+    fetchJson<AssistantResponse>('/api/assistant', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message }),
     }),
 };
