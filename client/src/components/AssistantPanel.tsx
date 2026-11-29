@@ -120,7 +120,7 @@ export function AssistantPanel({ onSelectDrug, onQuickAction }: Props) {
                   </p>
                   <p className="text-xs text-slate-500 flex items-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-                    Не гадая наличности — давам чисти линкове към 6 БГ вериги без производителя в заявката.
+                    Не гадая наличности — давам директни линкове към 5 БГ аптечни вериги без производителя в заявката.
                   </p>
                 </div>
 

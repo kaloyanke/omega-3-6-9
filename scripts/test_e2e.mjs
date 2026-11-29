@@ -161,7 +161,11 @@ try {
     })
   ).json();
   assert.ok(ast1.drugs.length >= 1, 'Assistant should find Paracetamol');
-  assert.ok(ast1.pharmacy_links.length === 6, 'Assistant should return 6 BG pharmacy links');
+  assert.ok(ast1.pharmacy_links.length === 5, 'Assistant should return 5 direct BG pharmacy links');
+  assert.ok(
+    ast1.pharmacy_links.every((l) => !l.url.includes('google.com')),
+    'All pharmacy links must open pharmacy websites directly (no Google)'
+  );
   assert.ok(
     ast1.clean_query && !ast1.clean_query.toLowerCase().includes('sopharma'),
     `Expected clean_query without Sopharma, got: ${ast1.clean_query}`
@@ -174,7 +178,7 @@ try {
     })
   ).json();
   assert.ok(ast2.answer.includes('57%'), 'Assistant should cite 57% affected regions for Prolia');
-  console.log(`✓ Grounded Assistant OK (clean_query="${ast1.clean_query}", 6 pharmacy links, zero hallucinations)`);
+  console.log(`✓ Grounded Assistant OK (clean_query="${ast1.clean_query}", 5 direct pharmacy links, zero Google redirects)`);
 
   console.log('\n🎉 ALL E2E TESTS PASSED!');
 } finally {

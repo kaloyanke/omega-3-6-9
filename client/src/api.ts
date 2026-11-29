@@ -53,12 +53,11 @@ export function pharmacySearchLinks(drugName: string, strength = '', inn = ''): 
   const clean = cleanPharmacyQuery(drugName, strength, inn);
   const q = encodeURIComponent(clean);
   return [
+    { label: 'Subra', url: `https://subra.bg/bg/-base-/5/1?search=${q}`, direct: true },
+    { label: 'BENU', url: `https://benu.bg/search?term=${q}`, direct: true },
     { label: 'Remedium', url: `https://remedium.bg/catalogsearch/result/?q=${q}`, direct: true },
+    { label: 'Аптеки 36.6', url: `https://366.bg/search?q=${q}`, direct: true },
     { label: 'Galen', url: `https://galen.bg/catalogsearch/result/?q=${q}`, direct: true },
-    { label: 'SOpharmacy', url: `https://www.google.com/search?q=${encodeURIComponent(`site:sopharmacy.bg ${clean}`)}` },
-    { label: 'Subra', url: `https://www.google.com/search?q=${encodeURIComponent(`site:subra.bg ${clean}`)}` },
-    { label: 'Framar', url: `https://www.google.com/search?q=${encodeURIComponent(`site:apteka.framar.bg ${clean}`)}` },
-    { label: 'Аптеки 36.6', url: `https://www.google.com/search?q=${encodeURIComponent(`site:366.bg ${clean}`)}` },
   ];
 }
 

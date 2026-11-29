@@ -685,7 +685,7 @@ export function PresentationPage({ stats, onEnterApp }: Props) {
                 <div className="space-y-1">
                   <div className="font-bold text-white">1. Локален асистент (вече активен)</div>
                   <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
-                    Отговаря на български директно от официалните 4 177 лекарства и генерира чисти линкове към 6 БГ
+                    Отговаря на български директно от официалните 4 177 лекарства и отваря директно 5 БГ аптечни
                     вериги — без халюцинации.
                   </p>
                 </div>

@@ -41,34 +41,29 @@ export function buildPharmacyLinks(query) {
   const q = encodeURIComponent(clean);
   return [
     {
+      label: 'Subra',
+      url: `https://subra.bg/bg/-base-/5/1?search=${q}`,
+      direct: true,
+    },
+    {
+      label: 'BENU',
+      url: `https://benu.bg/search?term=${q}`,
+      direct: true,
+    },
+    {
       label: 'Remedium',
       url: `https://remedium.bg/catalogsearch/result/?q=${q}`,
+      direct: true,
+    },
+    {
+      label: 'Аптеки 36.6',
+      url: `https://366.bg/search?q=${q}`,
       direct: true,
     },
     {
       label: 'Galen',
       url: `https://galen.bg/catalogsearch/result/?q=${q}`,
       direct: true,
-    },
-    {
-      label: 'SOpharmacy',
-      url: `https://www.google.com/search?q=${encodeURIComponent(`site:sopharmacy.bg ${clean}`)}`,
-      direct: false,
-    },
-    {
-      label: 'Аптеки Subra',
-      url: `https://www.google.com/search?q=${encodeURIComponent(`site:subra.bg ${clean}`)}`,
-      direct: false,
-    },
-    {
-      label: 'Аптеки Framar',
-      url: `https://www.google.com/search?q=${encodeURIComponent(`site:apteka.framar.bg ${clean}`)}`,
-      direct: false,
-    },
-    {
-      label: 'Аптеки 36.6',
-      url: `https://www.google.com/search?q=${encodeURIComponent(`site:366.bg ${clean}`)}`,
-      direct: false,
     },
   ];
 }
@@ -325,7 +320,7 @@ export function runLocalAssistant(message, sanitizeDrug) {
           ? ` Има ${sightings.length} граждански сигнал(а) в Бургас (последен: ${sightings[0].pharmacy_name}${
               sightings[0].reported_price_eur ? ` — ${sightings[0].reported_price_eur.toFixed(2)} €` : ''
             }).`
-          : ' Все още няма граждански сигнал в Бургас за него — затова не гадаем наличност, а ти даваме директни линкове към 6-те големи БГ вериги по-долу.';
+          : ' Все още няма граждански сигнал в Бургас за него — затова не гадаем наличност, а ти даваме директни линкове към 5 големи БГ вериги по-долу.';
 
       return {
         answer: `За ${topDrug.name} (${topDrug.strength}, ${topDrug.is_otc ? 'без рецепта' : 'по НЗОК'}) законовият ценови таван е ${fmtEurBgn(
