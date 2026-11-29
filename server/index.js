@@ -27,6 +27,14 @@ const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '100kb' }));
 
+// Clean JSON error response for malformed JSON request bodies (never Express HTML stack)
+app.use((err, req, res, next) => {
+  if (err && err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Невалиден JSON формат на заявката.' });
+  }
+  next(err);
+});
+
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
@@ -39,6 +47,11 @@ const rateBuckets = new Map();
 function rateLimit(req, res, next) {
   const ip = req.ip || 'local';
   const now = Date.now();
+  if (rateBuckets.size > 500) {
+    for (const [k, v] of rateBuckets.entries()) {
+      if (now > v.resetAt) rateBuckets.delete(k);
+    }
+  }
   const entry = rateBuckets.get(ip) || { count: 0, resetAt: now + 60_000 };
   if (now > entry.resetAt) {
     entry.count = 0;
@@ -50,6 +63,13 @@ function rateLimit(req, res, next) {
     return res.status(429).json({ error: 'Твърде много заявки. Опитайте след минута.' });
   }
   next();
+}
+
+function parseLocalePrice(val) {
+  if (val === undefined || val === null) return NaN;
+  const s = String(val).trim().replace(',', '.');
+  if (!s) return NaN;
+  return Number(s);
 }
 
 function strengthSortValue(strengthStr) {
@@ -211,10 +231,18 @@ app.get('/api/drugs', (req, res) => {
     );
 
     const variants = g.rawVariants.map(sanitizeDrugForList);
-    // Representative primary: prefer one with shortage/dec1/savings or lowest copay
+    // If query mentions a numeric dose (e.g. "500 mg"), prefer matching dose as the primary card variant!
+    const qDoseMatch = q.toLowerCase().match(/(\d+(?:[.,]\d+)?)\s*(?:mg|мг|mcg|мкг|ml|мл|g|%)/i);
+    const qDoseNum = qDoseMatch ? qDoseMatch[1].replace(',', '.') : null;
+    const doseMatched = qDoseNum
+      ? variants.find((v) => String(v.strength || '').toLowerCase().includes(qDoseNum))
+      : null;
+    // Representative primary: prefer requested dose, else shortage/dec1/first tablet
     const primary =
+      doseMatched ||
       variants.find((v) => v.shortage) ||
       variants.find((v) => v.dec1_change) ||
+      variants.find((v) => /tablet|capsule|film-coated/i.test(v.form || '')) ||
       variants[0];
 
     const uniqueStrengths = [];
@@ -379,7 +407,7 @@ app.post('/api/check-price', (req, res) => {
   if (!drug) {
     return res.status(404).json({ error: 'Изберете валидно лекарство от списъка.' });
   }
-  const numPaid = Number(paidPrice);
+  const numPaid = parseLocalePrice(paidPrice);
   if (!Number.isFinite(numPaid) || numPaid <= 0 || numPaid > 100000) {
     return res.status(400).json({ error: 'Въведете валидна сума (по-голяма от 0).' });
   }
@@ -388,7 +416,9 @@ app.post('/api/check-price', (req, res) => {
   const useNhifCap = Boolean(withNhif) && !drug.is_otc;
   const legalCapEur = useNhifCap ? drug.patient_copay : drug.ceiling_price;
   const diffEur = Number((paidEur - legalCapEur).toFixed(2));
-  const isIllegalOvercharge = diffEur > 0.05;
+  const isIllegalOvercharge = legalCapEur === 0 ? diffEur > 0.005 : diffEur > 0.05;
+  const rawPct = isIllegalOvercharge && legalCapEur > 0 ? Math.round((diffEur / legalCapEur) * 100) : null;
+  const overchargePct = rawPct !== null && rawPct >= 1 ? rawPct : null;
 
   const exactAlts = drugsList
     .filter(
@@ -412,7 +442,7 @@ app.post('/api/check-price', (req, res) => {
     with_nhif: useNhifCap,
     overcharge_eur: isIllegalOvercharge ? diffEur : 0,
     overcharge_bgn: isIllegalOvercharge ? Number((diffEur * BGN_PER_EUR).toFixed(2)) : 0,
-    overcharge_pct: isIllegalOvercharge && legalCapEur > 0 ? Math.round((diffEur / legalCapEur) * 100) : null,
+    overcharge_pct: overchargePct,
     verdict: isIllegalOvercharge ? 'ILLEGAL_OVERCHARGE' : diffEur < -0.05 ? 'BELOW_CAP' : 'AT_LEGAL_CAP',
     cheaper_alternatives: exactAlts,
   });
@@ -472,8 +502,8 @@ app.post('/api/sightings', rateLimit, (req, res) => {
   }
 
   let priceEur = null;
-  if (reportedPrice !== undefined && reportedPrice !== null && String(reportedPrice).trim() !== '') {
-    const n = Number(reportedPrice);
+  if (status !== 'out_of_stock' && reportedPrice !== undefined && reportedPrice !== null && String(reportedPrice).trim() !== '') {
+    const n = parseLocalePrice(reportedPrice);
     if (!Number.isFinite(n) || n <= 0 || n > 100000) {
       return res.status(400).json({ error: 'Невалидна цена.' });
     }
@@ -518,6 +548,7 @@ app.post('/api/complaints/generate', rateLimit, (req, res) => {
     pharmacyCity = 'Бургас',
     paidPrice = null,
     currency = 'EUR',
+    withNhif = false,
     incidentDate,
     citizenName,
     citizenContact,
@@ -531,26 +562,29 @@ app.post('/api/complaints/generate', rateLimit, (req, res) => {
   const drug = drugId ? drugsById.get(String(drugId)) : null;
   let paidPriceEur = null;
   if (paidPrice !== null && paidPrice !== undefined && String(paidPrice).trim() !== '') {
-    const p = Number(paidPrice);
+    const p = parseLocalePrice(paidPrice);
     if (Number.isFinite(p) && p > 0) {
       paidPriceEur = currency === 'BGN' ? Number((p / BGN_PER_EUR).toFixed(2)) : Number(p.toFixed(2));
     }
   }
 
+  const useNhifCap = Boolean(withNhif) && drug && !drug.is_otc;
   const result = generateOfficialComplaint({
     type,
     drug,
     pharmacyName: String(pharmacyName || '').slice(0, 120),
     pharmacyCity: String(pharmacyCity || 'Бургас').slice(0, 60),
     paidPriceEur,
+    withNhif: Boolean(useNhifCap),
     incidentDate: incidentDate ? String(incidentDate).slice(0, 20) : undefined,
     citizenName: citizenName ? String(citizenName).slice(0, 100) : undefined,
     citizenContact: citizenContact ? String(citizenContact).slice(0, 120) : undefined,
     extraDetails: String(extraDetails || '').slice(0, 600),
   });
 
+  const applicableCap = drug ? (useNhifCap ? drug.patient_copay : drug.ceiling_price) : null;
   const overcharge =
-    paidPriceEur != null && drug?.ceiling_price != null ? Math.max(0, paidPriceEur - drug.ceiling_price) : null;
+    paidPriceEur != null && applicableCap != null ? Math.max(0, Number((paidPriceEur - applicableCap).toFixed(2))) : null;
   db.prepare(
     'INSERT INTO complaint_events (type, authority, drug_id, drug_name, overcharge_eur) VALUES (?, ?, ?, ?, ?)'
   ).run(type, result.authority.id, drug?.id || null, drug?.name || 'Друго', overcharge);
@@ -559,7 +593,7 @@ app.post('/api/complaints/generate', rateLimit, (req, res) => {
 });
 
 // 10. Grounded Local Smart Assistant (100% real data, zero external API keys, zero hallucinations)
-app.post('/api/assistant', (req, res) => {
+app.post('/api/assistant', rateLimit, (req, res) => {
   const message = String(req.body?.message || '').slice(0, 400);
   const reply = runLocalAssistant(message, sanitizeDrugForList);
   res.json(reply);

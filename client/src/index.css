@@ -70,6 +70,15 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .leaflet-container {
   font-family: 'Inter', system-ui, sans-serif;
   z-index: 1;

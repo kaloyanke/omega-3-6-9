@@ -45,13 +45,20 @@ export function CheckerComplaintTab({
   const [citizenContact, setCitizenContact] = useState('');
   const [extraDetails, setExtraDetails] = useState('');
   const [complaint, setComplaint] = useState<ComplaintResult | null>(null);
+  const [complaintErr, setComplaintErr] = useState('');
+  const [generating, setGenerating] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    setComplaintType(initialMode);
     if (initialDrug) {
       setSelectedDrug(initialDrug);
       setSearchQ(initialDrug.name);
-      setComplaintType(initialMode);
+      setSuggestions([]);
+      setCheckResult(null);
+      setCheckErr('');
+      setComplaint(null);
+      setComplaintErr('');
       if (initialDrug.is_otc) setWithNhif(false);
     }
   }, [initialDrug, initialMode]);
@@ -61,58 +68,96 @@ export function CheckerComplaintTab({
       setSuggestions([]);
       return;
     }
+    let active = true;
     const t = setTimeout(() => {
-      api.searchDrugs({ q: searchQ, grouped: false, limit: 10 }).then((res) => setSuggestions(res.items));
+      api
+        .searchDrugs({ q: searchQ, grouped: false, limit: 10 })
+        .then((res) => {
+          if (active) setSuggestions(res.items);
+        })
+        .catch(() => {
+          if (active) setSuggestions([]);
+        });
     }, 180);
-    return () => clearTimeout(t);
+    return () => {
+      active = false;
+      clearTimeout(t);
+    };
   }, [searchQ, selectedDrug]);
 
   async function handleCheckPrice(e: React.FormEvent) {
     e.preventDefault();
     setCheckErr('');
     if (!selectedDrug) {
+      setCheckResult(null);
       setCheckErr('Първо избери лекарство от Стъпка 1.');
       return;
     }
     try {
       const res = await api.checkPrice({
         drugId: selectedDrug.id,
-        paidPrice: Number(paidPrice),
+        paidPrice: Number(String(paidPrice).replace(',', '.')),
         currency,
-        withNhif,
+        withNhif: selectedDrug.is_otc ? false : withNhif,
       });
       setCheckResult(res);
       if (res.verdict === 'ILLEGAL_OVERCHARGE') {
         setComplaintType('overcharge');
       }
     } catch (err: unknown) {
+      setCheckResult(null);
       setCheckErr(err instanceof Error ? err.message : 'Грешка при проверката.');
     }
   }
 
   async function handleGenerateComplaint(e: React.FormEvent) {
     e.preventDefault();
-    const res = await api.generateComplaint({
-      type: complaintType,
-      drugId: selectedDrug?.id,
-      pharmacyName,
-      pharmacyCity,
-      paidPrice: paidPrice || undefined,
-      currency,
-      citizenName: citizenName || undefined,
-      citizenContact: citizenContact || undefined,
-      extraDetails,
-    });
-    setComplaint(res);
-    setCopied(false);
-    onComplaintGenerated();
+    setComplaintErr('');
+    setGenerating(true);
+    try {
+      const res = await api.generateComplaint({
+        type: complaintType,
+        drugId: selectedDrug?.id,
+        pharmacyName,
+        pharmacyCity,
+        paidPrice: paidPrice || undefined,
+        currency,
+        withNhif: selectedDrug?.is_otc ? false : withNhif,
+        citizenName: citizenName || undefined,
+        citizenContact: citizenContact || undefined,
+        extraDetails,
+      });
+      setComplaint(res);
+      setCopied(false);
+      onComplaintGenerated();
+    } catch (err: unknown) {
+      setComplaintErr(err instanceof Error ? err.message : 'Грешка при генериране на сигнала.');
+    } finally {
+      setGenerating(false);
+    }
   }
 
-  function handleCopy() {
+  async function handleCopy() {
     if (!complaint) return;
-    navigator.clipboard.writeText(`${complaint.subject}\n\n${complaint.body}`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+    const text = `${complaint.subject}\n\n${complaint.body}`;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setComplaintErr('Браузърът не разреши автоматично копиране — маркирай текста по-долу с Ctrl+C.');
+    }
   }
 
   return (
@@ -141,6 +186,9 @@ export function CheckerComplaintTab({
               setSearchQ(e.target.value);
               if (selectedDrug && e.target.value !== selectedDrug.name) {
                 setSelectedDrug(null);
+                setCheckResult(null);
+                setCheckErr('');
+                setComplaint(null);
               }
             }}
             placeholder="Напиши име на лекарство (напр. Парацетамол, Аналгин, Нурофен, Bioprazol, Eliquis)..."
@@ -157,6 +205,9 @@ export function CheckerComplaintTab({
                     setSearchQ(s.name);
                     setSuggestions([]);
                     setCheckResult(null);
+                    setCheckErr('');
+                    setComplaint(null);
+                    setComplaintErr('');
                     if (s.is_otc) setWithNhif(false);
                   }}
                   className="w-full text-left px-4 py-3 hover:bg-teal-50/70 flex justify-between gap-2 text-sm cursor-pointer transition"
@@ -348,7 +399,7 @@ export function CheckerComplaintTab({
                   )}
                   {checkResult.verdict === 'ILLEGAL_OVERCHARGE' && (
                     <p className="text-xs mt-2 bg-white/70 rounded-xl p-2.5 text-rose-900">
-                      Нарушение на чл. 261а, ал. 1 от ЗЛПХМ. Запази касовия бон и използвай формата вдясно, за да
+                      Нарушение на чл. 261а от ЗЛПХМ. Запази касовия бон и използвай формата за сигнал (Стъпка 2Б), за да
                       генерираш готов сигнал до КЗП и НСЦРЛП.
                     </p>
                   )}
@@ -466,11 +517,14 @@ export function CheckerComplaintTab({
               />
             </div>
 
+            {complaintErr && <p className="text-xs font-medium text-rose-600">{complaintErr}</p>}
+
             <button
               type="submit"
-              className="soft-btn w-full bg-rose-600 hover:bg-rose-700 text-white py-3 font-semibold text-sm shadow-xs"
+              disabled={generating}
+              className="soft-btn w-full bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white py-3 font-semibold text-sm shadow-xs"
             >
-              Генерирай готов сигнал
+              {generating ? 'Генерираме документа...' : 'Генерирай готов сигнал'}
             </button>
 
             <p className="text-[11px] text-slate-500 flex items-center gap-1.5">

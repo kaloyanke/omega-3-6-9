@@ -152,7 +152,7 @@ try {
   assert.equal(postS.status, 201);
   console.log('✓ Burgas Map & Sighting POST persisted in SQLite OK');
 
-  // 9. Grounded Local Assistant + Clean Manufacturer-Stripped Pharmacy Links
+  // 9. Grounded Local Assistant + P0 Regression Suite (Cyrillic regex, Eliquis Dec1, Bioprazol analog, Nurofen 400mg, gibberish)
   const ast1 = await (
     await fetch(`${BASE}/api/assistant`, {
       method: 'POST',
@@ -167,9 +167,43 @@ try {
     'All pharmacy links must open pharmacy websites directly (no Google)'
   );
   assert.ok(
-    ast1.clean_query && !ast1.clean_query.toLowerCase().includes('sopharma'),
-    `Expected clean_query without Sopharma, got: ${ast1.clean_query}`
+    ast1.clean_query &&
+      ast1.clean_query.toLowerCase().includes('paracetamol') &&
+      !ast1.clean_query.toLowerCase().includes('sopharma'),
+    `Expected clean_query with Paracetamol and without Sopharma, got: ${ast1.clean_query}`
   );
+
+  // Cyrillic NHIF free drug overcharge check (previously broken by ASCII \b!)
+  const astNhif = await (
+    await fetch(`${BASE}/api/assistant`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Платих 10 евро по НЗОК за Humalog Mix 25 — законно ли е?' }),
+    })
+  ).json();
+  assert.ok(astNhif.answer.includes('0.00'), `Expected 0.00 EUR NHIF copay warning, got: ${astNhif.answer}`);
+
+  // Eliquis Dec 1 headline +13.15 EUR increase must appear
+  const astEliquis = await (
+    await fetch(`${BASE}/api/assistant`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Какво се случва с Eliquis на 1 декември?' }),
+    })
+  ).json();
+  assert.ok(astEliquis.answer.includes('+13.15'), `Expected +13.15 EUR in Eliquis Dec 1 answer, got: ${astEliquis.answer}`);
+
+  // Bioprazol analog must find cheaper Omeprazole (not itself!)
+  const astBiop = await (
+    await fetch(`${BASE}/api/assistant`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Има ли по-евтин аналог на Bioprazol?' }),
+    })
+  ).json();
+  assert.ok(astBiop.drugs.length >= 2 && astBiop.answer.toLowerCase().includes('omeprazole'), `Expected cheaper Omeprazole analog for Bioprazol, got: ${astBiop.answer}`);
+
+  // Prolia shortage
   const ast2 = await (
     await fetch(`${BASE}/api/assistant`, {
       method: 'POST',
@@ -178,7 +212,39 @@ try {
     })
   ).json();
   assert.ok(ast2.answer.includes('57%'), 'Assistant should cite 57% affected regions for Prolia');
-  console.log(`✓ Grounded Assistant OK (clean_query="${ast1.clean_query}", 5 direct pharmacy links, zero Google redirects)`);
+
+  // Gibberish returns 0 pharmacy links
+  const astGib = await (
+    await fetch(`${BASE}/api/assistant`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'asdfghjkl12345' }),
+    })
+  ).json();
+  assert.equal(astGib.pharmacy_links.length, 0, 'Gibberish should not return pharmacy links');
+
+  // Malformed JSON returns JSON 400 (not Express HTML)
+  const badJsonRes = await fetch(`${BASE}/api/check-price`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{invalid',
+  });
+  assert.equal(badJsonRes.status, 400);
+  const badJsonData = await badJsonRes.json();
+  assert.ok(badJsonData.error, 'Malformed JSON should return structured JSON error');
+
+  // OTC complaint cites NCPR OTC register, not NHIF PLS
+  const otcDrug = (await (await fetch(`${BASE}/api/drugs?q=Nurofen&otc=1&grouped=0`)).json()).items[0];
+  assert.ok(!otcDrug.strength.includes('mg mg'), `Double unit found: ${otcDrug.strength}`);
+  const otcComp = await (
+    await fetch(`${BASE}/api/complaints/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'overcharge', drugId: otcDrug.id, paidPrice: '99' }),
+    })
+  ).json();
+  assert.ok(otcComp.body.includes('без лекарско предписание'), 'OTC complaint must cite OTC register, not Rx PLS');
+  console.log(`✓ Grounded Assistant + P0 Red-Team Regression Suite OK (clean_query="${ast1.clean_query}")`);
 
   console.log('\n🎉 ALL E2E TESTS PASSED!');
 } finally {

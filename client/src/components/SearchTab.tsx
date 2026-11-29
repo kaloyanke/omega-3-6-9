@@ -5,9 +5,6 @@ import {
   CalendarClock,
   Sparkles,
   ArrowRight,
-  MapPin,
-  ReceiptText,
-  Scale,
   SlidersHorizontal,
   X,
 } from 'lucide-react';
@@ -95,7 +92,7 @@ export function SearchTab({ stats, showBgn, onSelectDrug, onSwitchTab }: Props) 
       {/* Adapted Animated Capsule Hero */}
       <div className="rounded-3xl overflow-hidden border border-teal-200/70 shadow-sm">
         <PestlePharmacyHero
-          height="clamp(430px, 56svh, 490px)"
+          height="clamp(350px, 46svh, 420px)"
           word="Цени"
           description={`Официални ценови тавани за ${
             stats?.total_active_drugs.toLocaleString('bg-BG') || '4 177'
@@ -153,94 +150,34 @@ export function SearchTab({ stats, showBgn, onSelectDrug, onSwitchTab }: Props) 
         </div>
       </section>
 
-      {/* 3 Clear Action Cards */}
-      {isDefaultView && (
-        <section className="space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <button
-              onClick={() => onSwitchTab('map')}
-              className="soft-card soft-card-interactive p-6 text-left flex flex-col justify-between gap-4 cursor-pointer"
-            >
-              <div className="space-y-2">
-                <span className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
-                  <MapPin className="w-5 h-5" />
-                </span>
-                <h3 className="font-bold text-base text-slate-900">Аптеки около мен</h3>
-                <p className="text-sm text-slate-500">
-                  Избери най-евтина, най-близка или баланс ({stats?.burgas_pharmacies_count || 48} в Бургас).
-                </p>
-              </div>
-              <span className="text-xs font-semibold text-teal-700 inline-flex items-center gap-1">
-                Към картата <ArrowRight className="w-3.5 h-3.5" />
+      {/* Slim Timely Alerts Bar (no duplicate nav cards — keeps medicines right below search!) */}
+      {isDefaultView && stats && (
+        <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <button
+            onClick={() => onSwitchTab('dec1')}
+            className="rounded-2xl bg-amber-50/90 hover:bg-amber-50 border border-amber-200 px-5 py-3.5 text-left flex items-center justify-between gap-3 transition cursor-pointer"
+          >
+            <div className="flex items-center gap-3">
+              <CalendarClock className="w-5 h-5 text-amber-700 shrink-0" />
+              <span className="text-sm font-semibold text-amber-950">
+                От 1 декември: {stats.dec1_delisted} лекарства отпадат от НЗОК
               </span>
-            </button>
-
-            <button
-              onClick={() => onSwitchTab('ripoffs')}
-              className="soft-card soft-card-interactive p-6 text-left flex flex-col justify-between gap-4 cursor-pointer"
-            >
-              <div className="space-y-2">
-                <span className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-                  <Scale className="w-5 h-5" />
-                </span>
-                <h3 className="font-bold text-base text-slate-900">Скрити надценки</h3>
-                <p className="text-sm text-slate-500">
-                  До {stats?.max_markup_ratio || 8.71}× разлика — вкл. при Парацетамол, Аспирин и Ибупрофен.
-                </p>
-              </div>
-              <span className="text-xs font-semibold text-emerald-700 inline-flex items-center gap-1">
-                Виж разликите <ArrowRight className="w-3.5 h-3.5" />
-              </span>
-            </button>
-
-            <button
-              onClick={() => onSwitchTab('checker')}
-              className="soft-card soft-card-interactive p-6 text-left flex flex-col justify-between gap-4 cursor-pointer"
-            >
-              <div className="space-y-2">
-                <span className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
-                  <ReceiptText className="w-5 h-5" />
-                </span>
-                <h3 className="font-bold text-base text-slate-900">Провери бон / Сигнал</h3>
-                <p className="text-sm text-slate-500">
-                  Провери за незаконна надценка и генерирай сигнал до КЗП или ИАЛ.
-                </p>
-              </div>
-              <span className="text-xs font-semibold text-amber-700 inline-flex items-center gap-1">
-                Провери цена <ArrowRight className="w-3.5 h-3.5" />
-              </span>
-            </button>
-          </div>
-
-          {stats && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <button
-                onClick={() => onSwitchTab('dec1')}
-                className="rounded-2xl bg-amber-50/90 hover:bg-amber-50 border border-amber-200 px-5 py-4 text-left flex items-center justify-between gap-3 transition cursor-pointer"
-              >
-                <div className="flex items-center gap-3">
-                  <CalendarClock className="w-5 h-5 text-amber-700 shrink-0" />
-                  <span className="text-sm font-semibold text-amber-950">
-                    От 1 декември: {stats.dec1_delisted} лекарства отпадат от НЗОК
-                  </span>
-                </div>
-                <ArrowRight className="w-4 h-4 text-amber-700 shrink-0" />
-              </button>
-
-              <button
-                onClick={() => onSwitchTab('shortages')}
-                className="rounded-2xl bg-rose-50/90 hover:bg-rose-50 border border-rose-200 px-5 py-4 text-left flex items-center justify-between gap-3 transition cursor-pointer"
-              >
-                <div className="flex items-center gap-3">
-                  <AlertCircle className="w-5 h-5 text-rose-700 shrink-0" />
-                  <span className="text-sm font-semibold text-rose-950">
-                    Дефицит (СЕСПА): {stats.shortage_flagged_drugs} лекарства със забрана за износ
-                  </span>
-                </div>
-                <ArrowRight className="w-4 h-4 text-rose-700 shrink-0" />
-              </button>
             </div>
-          )}
+            <ArrowRight className="w-4 h-4 text-amber-700 shrink-0" />
+          </button>
+
+          <button
+            onClick={() => onSwitchTab('shortages')}
+            className="rounded-2xl bg-rose-50/90 hover:bg-rose-50 border border-rose-200 px-5 py-3.5 text-left flex items-center justify-between gap-3 transition cursor-pointer"
+          >
+            <div className="flex items-center gap-3">
+              <AlertCircle className="w-5 h-5 text-rose-700 shrink-0" />
+              <span className="text-sm font-semibold text-rose-950">
+                Дефицит (МЗ / СЕСПА): {stats.shortage_flagged_drugs} лекарства със забрана за износ
+              </span>
+            </div>
+            <ArrowRight className="w-4 h-4 text-rose-700 shrink-0" />
+          </button>
         </section>
       )}
 
@@ -346,14 +283,22 @@ export function SearchTab({ stats, showBgn, onSelectDrug, onSwitchTab }: Props) 
                 return (
                   <article
                     key={drug.id}
+                    tabIndex={0}
+                    role="button"
                     onClick={() => onSelectDrug(drug.id)}
-                    className="soft-card soft-card-interactive p-6 flex flex-col justify-between gap-5 cursor-pointer"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onSelectDrug(drug.id);
+                      }
+                    }}
+                    className="soft-card soft-card-interactive p-6 flex flex-col justify-between gap-5 cursor-pointer focus-visible:outline-2 focus-visible:outline-teal-600"
                   >
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-4">
                         <div className="min-w-0">
                           <h3 className="font-display font-bold text-lg text-slate-900 truncate">{drug.name}</h3>
-                          <p className="text-sm text-slate-500 mt-0.5 truncate">{drug.inn}</p>
+                          <p className="text-sm text-slate-600 mt-0.5 truncate">{drug.inn}</p>
                         </div>
                         <span
                           className={`shrink-0 rounded-full border text-xs font-semibold px-3 py-1 ${primaryBadge.cls}`}
@@ -379,10 +324,10 @@ export function SearchTab({ stats, showBgn, onSelectDrug, onSwitchTab }: Props) 
                             </button>
                           ))}
                           {strengths.length > 5 && (
-                            <span className="text-xs text-slate-400 px-1">+{strengths.length - 5} дози</span>
+                            <span className="text-xs text-slate-600 px-1">+{strengths.length - 5} дози</span>
                           )}
                           {(drug.variants_count ?? 1) > strengths.length && (
-                            <span className="text-[11px] text-slate-400 ml-1">
+                            <span className="text-xs text-slate-500 ml-1">
                               · {drug.variants_count} опаковки
                             </span>
                           )}
@@ -392,7 +337,7 @@ export function SearchTab({ stats, showBgn, onSelectDrug, onSwitchTab }: Props) 
 
                     <div className="flex flex-wrap items-end justify-between gap-4 pt-4 border-t border-slate-100">
                       <div>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-slate-600">
                           {drug.is_otc ? 'Макс. цена (без рецепта)' : 'Доплащане по НЗОК'}
                         </p>
                         <div className="flex items-baseline gap-2 mt-0.5">
@@ -400,13 +345,13 @@ export function SearchTab({ stats, showBgn, onSelectDrug, onSwitchTab }: Props) 
                             {hasRange ? `от ${fmtShortPrice(minPay)}` : fmtShortPrice(minPay)}
                           </span>
                           {showBgn && (
-                            <span className="font-mono-num text-xs text-slate-400">
+                            <span className="font-mono-num text-xs text-slate-600">
                               ({(minPay * BGN_RATE).toFixed(2)} лв.)
                             </span>
                           )}
                         </div>
                         {!drug.is_otc && (
-                          <p className="text-xs text-slate-400 mt-1 font-mono-num">
+                          <p className="text-xs text-slate-600 mt-1 font-mono-num">
                             Таван: от {fmtShortPrice(minCap)}
                           </p>
                         )}

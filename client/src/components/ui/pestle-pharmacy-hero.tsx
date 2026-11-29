@@ -185,7 +185,15 @@ export function PestlePharmacyHero({
   className = "",
 }: PestlePharmacyHeroProps) {
   const rootRef = React.useRef<HTMLElement | null>(null)
-  const [introState, setIntroState] = React.useState<"wait" | "play" | "done">(intro ? "wait" : "done")
+  const alreadyPlayed = React.useMemo(() => {
+    try {
+      return typeof window !== "undefined" && sessionStorage.getItem("pph_intro_played") === "1"
+    } catch {
+      return false
+    }
+  }, [])
+  const shouldPlayIntro = intro && !alreadyPlayed
+  const [introState, setIntroState] = React.useState<"wait" | "play" | "done">(shouldPlayIntro ? "wait" : "done")
 
   React.useEffect(() => {
     const root = rootRef.current
@@ -208,9 +216,12 @@ export function PestlePharmacyHero({
       }
       root.dataset.intro = "done"
       setIntroState("done")
+      try {
+        sessionStorage.setItem("pph_intro_played", "1")
+      } catch {}
     }
     const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (!intro || reduce) {
+    if (!shouldPlayIntro || reduce) {
       finish()
       return
     }
@@ -235,8 +246,9 @@ export function PestlePharmacyHero({
     const onSkip = () => {
       skip = true
     }
-    const events = ["pointerdown", "keydown", "wheel", "touchstart"]
-    for (const e of events) root.addEventListener(e, onSkip, { passive: true })
+    const rootEvents = ["pointerdown", "wheel", "touchstart"]
+    for (const e of rootEvents) root.addEventListener(e, onSkip, { passive: true })
+    window.addEventListener("keydown", onSkip, { passive: true })
 
     const apply = (t: number) => {
       const F = parseFloat(getComputedStyle(wordEl).fontSize)
@@ -312,9 +324,10 @@ export function PestlePharmacyHero({
       gone = true
       cancelAnimationFrame(raf)
       window.clearTimeout(failsafe)
-      for (const e of events) root.removeEventListener(e, onSkip)
+      for (const e of rootEvents) root.removeEventListener(e, onSkip)
+      window.removeEventListener("keydown", onSkip)
     }
-  }, [intro, word])
+  }, [shouldPlayIntro, word])
 
   return (
     <section

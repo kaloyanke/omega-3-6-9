@@ -246,6 +246,7 @@ export interface AssistantResponse {
   quick_action?: {
     label: string;
     tab: ActiveTab;
+    mode?: 'overcharge' | 'shortage' | 'delisting';
     drug?: Drug;
   };
 }

@@ -45,6 +45,15 @@ function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): nu
   return 2 * R * Math.asin(Math.sqrt(a));
 }
 
+function escapeHtml(str: string): string {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function fmtDistance(km: number): string {
   if (km < 1) return `${Math.round(km * 1000)} м`;
   return `${km.toFixed(2)} км`;
@@ -103,17 +112,22 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
 
   const [status, setStatus] = useState<'in_stock' | 'out_of_stock' | 'overcharged'>('in_stock');
   const [reportedPrice, setReportedPrice] = useState('');
+  const [reportedCurrency, setReportedCurrency] = useState<'EUR' | 'BGN'>('EUR');
   const [note, setNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [feedback, setFeedback] = useState('');
+  const [feedback, setFeedback] = useState<{ text: string; kind: 'success' | 'error' } | null>(null);
 
   async function refreshData() {
-    const [pRes, sRes] = await Promise.all([api.getPharmacies(), api.getSightings()]);
-    setPharmacies(pRes.pharmacies);
-    setSightings(sRes.sightings);
-    if (selectedPharm) {
-      const updated = pRes.pharmacies.find((p) => p.id === selectedPharm.id);
-      if (updated) setSelectedPharm(updated);
+    try {
+      const [pRes, sRes] = await Promise.all([api.getPharmacies(), api.getSightings()]);
+      setPharmacies(pRes.pharmacies);
+      setSightings(sRes.sightings);
+      if (selectedPharm) {
+        const updated = pRes.pharmacies.find((p) => p.id === selectedPharm.id);
+        if (updated) setSelectedPharm(updated);
+      }
+    } catch {
+      // ignore transient network errors on background refresh
     }
   }
 
@@ -125,8 +139,11 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
     if (initialDrug) {
       setChosenDrug(initialDrug);
       setDrugQuery(initialDrug.name);
+      setDrugSuggestions([]);
       setReportChosenDrug(initialDrug);
       setReportDrugQuery(initialDrug.name);
+      setReportDrugSuggestions([]);
+      setFeedback(null);
     }
   }, [initialDrug]);
 
@@ -135,10 +152,21 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
       setDrugSuggestions([]);
       return;
     }
+    let active = true;
     const t = setTimeout(() => {
-      api.searchDrugs({ q: drugQuery, grouped: false, limit: 8 }).then((res) => setDrugSuggestions(res.items));
+      api
+        .searchDrugs({ q: drugQuery, grouped: false, limit: 8 })
+        .then((res) => {
+          if (active) setDrugSuggestions(res.items);
+        })
+        .catch(() => {
+          if (active) setDrugSuggestions([]);
+        });
     }, 180);
-    return () => clearTimeout(t);
+    return () => {
+      active = false;
+      clearTimeout(t);
+    };
   }, [drugQuery, chosenDrug]);
 
   useEffect(() => {
@@ -146,12 +174,21 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
       setReportDrugSuggestions([]);
       return;
     }
+    let active = true;
     const t = setTimeout(() => {
       api
         .searchDrugs({ q: reportDrugQuery, grouped: false, limit: 8 })
-        .then((res) => setReportDrugSuggestions(res.items));
+        .then((res) => {
+          if (active) setReportDrugSuggestions(res.items);
+        })
+        .catch(() => {
+          if (active) setReportDrugSuggestions([]);
+        });
     }, 180);
-    return () => clearTimeout(t);
+    return () => {
+      active = false;
+      clearTimeout(t);
+    };
   }, [reportDrugQuery, reportChosenDrug]);
 
   function requestGpsLocation() {
@@ -204,11 +241,15 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
       }
 
       const isOutOfStock = matchedSighting?.status === 'out_of_stock';
+      const comparisonCap =
+        matchedSighting?.drug_id && chosenDrug && matchedSighting.drug_id === chosenDrug.id
+          ? chosenDrug.ceiling_price
+          : matchedSighting?.ceiling_price_eur ?? null;
       const isOvercharged =
         matchedSighting?.status === 'overcharged' ||
         (matchedSighting?.reported_price_eur != null &&
-          chosenDrug != null &&
-          matchedSighting.reported_price_eur > chosenDrug.ceiling_price + 0.05);
+          comparisonCap != null &&
+          matchedSighting.reported_price_eur > comparisonCap + 0.05);
 
       let effectivePriceEur: number | null = null;
       let priceSource: 'reported' | 'nhif_ceiling' | 'none' = 'none';
@@ -291,7 +332,11 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
   }, [pharmacies, filterMode, userLoc, chosenDrug, drugQuery, rankMode, priceWeightPct]);
 
   useEffect(() => {
-    if (!selectedPharm && rankedList.length > 0) {
+    if (rankedList.length === 0) {
+      setSelectedPharm(null);
+      return;
+    }
+    if (!selectedPharm || !rankedList.some((r) => r.pharmacy.id === selectedPharm.id)) {
       setSelectedPharm(rankedList[0].pharmacy);
     }
   }, [rankedList, selectedPharm]);
@@ -344,7 +389,7 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
       weight: 3,
       fillOpacity: 1,
     });
-    userMarker.bindTooltip(`<strong>Ти си тук</strong><br/>${userLoc.label}`, { direction: 'top' });
+    userMarker.bindTooltip(`<strong>Ти си тук</strong><br/>${escapeHtml(userLoc.label)}`, { direction: 'top' });
     userMarker.addTo(layer);
 
     const targetItem =
@@ -390,7 +435,7 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
       });
 
       marker.bindTooltip(
-        `${isTop ? '<strong>#1 Препоръчан избор</strong><br/>' : ''}<strong>${p.name}</strong>${
+        `${isTop ? '<strong>#1 Препоръчан избор</strong><br/>' : ''}<strong>${escapeHtml(p.name)}</strong>${
           p.is_247 ? ' (24/7)' : ''
         }<br/>${fmtDistance(item.distanceKm)} (${fmtWalkTime(item.distanceKm)})${
           item.effectivePriceEur != null ? `<br/>${fmtShortPrice(item.effectivePriceEur)}` : ''
@@ -406,25 +451,30 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
   async function handleSubmitSighting(e: React.FormEvent) {
     e.preventDefault();
     if (!selectedPharm) return;
+    const cleanDrugName = (reportChosenDrug?.name || reportDrugQuery).trim();
+    if (cleanDrugName.length < 2) {
+      setFeedback({ text: 'Въведи поне 2 символа за име на лекарство.', kind: 'error' });
+      return;
+    }
     setSubmitting(true);
-    setFeedback('');
+    setFeedback(null);
     try {
       await api.postSighting({
         pharmacyId: selectedPharm.id,
         drugId: reportChosenDrug?.id,
-        drugName: reportChosenDrug?.name || reportDrugQuery,
+        drugName: cleanDrugName,
         status,
-        reportedPrice: reportedPrice || undefined,
-        currency: 'EUR',
+        reportedPrice: status === 'out_of_stock' ? undefined : reportedPrice || undefined,
+        currency: reportedCurrency,
         note,
       });
-      setFeedback('Записано! Класацията и картата се обновиха.');
+      setFeedback({ text: 'Записано! Класацията и картата се обновиха.', kind: 'success' });
       setReportedPrice('');
       setNote('');
       await refreshData();
       onSightingPosted();
     } catch (err: unknown) {
-      setFeedback(err instanceof Error ? err.message : 'Грешка при запис.');
+      setFeedback({ text: err instanceof Error ? err.message : 'Грешка при запис.', kind: 'error' });
     } finally {
       setSubmitting(false);
     }
@@ -564,7 +614,17 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setPickOnMapMode((v) => !v)}
+                  onClick={() => {
+                    setPickOnMapMode((v) => {
+                      const next = !v;
+                      if (next) {
+                        setTimeout(() => {
+                          mapContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }, 60);
+                      }
+                      return next;
+                    });
+                  }}
                   className={`soft-btn text-xs font-semibold px-3 py-1.5 border ${
                     pickOnMapMode
                       ? 'bg-amber-500 text-white border-amber-500'
@@ -655,17 +715,31 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
 
       {/* #1 Recommended Pharmacy Highlight */}
       {topPick && (
-        <section className="rounded-2xl bg-emerald-50/90 border border-emerald-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+        <section
+          className={`rounded-2xl border p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 ${
+            topPick.isOutOfStock
+              ? 'bg-rose-50/90 border-rose-200'
+              : topPick.isOvercharged
+              ? 'bg-amber-50/90 border-amber-200'
+              : 'bg-emerald-50/90 border-emerald-200'
+          }`}
+        >
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-emerald-700 text-white text-xs font-semibold px-2.5 py-0.5">
-                #1 Препоръчан избор (
-                {rankMode === 'cheapest'
-                  ? 'най-евтин'
-                  : rankMode === 'closest'
-                  ? 'най-близък'
-                  : `баланс ${topPick.score}/100`}
-                )
+              <span
+                className={`rounded-full text-white text-xs font-semibold px-2.5 py-0.5 ${
+                  topPick.isOutOfStock ? 'bg-rose-700' : topPick.isOvercharged ? 'bg-amber-700' : 'bg-emerald-700'
+                }`}
+              >
+                {topPick.isOutOfStock
+                  ? 'Внимание: няма наличност'
+                  : `#1 Препоръчан избор (${
+                      rankMode === 'cheapest'
+                        ? 'най-евтин'
+                        : rankMode === 'closest'
+                        ? 'най-близък'
+                        : `баланс ${topPick.score}/100`
+                    })`}
               </span>
               {topPick.priceSource === 'reported' ? (
                 <span className="rounded-full bg-white border border-emerald-300 text-emerald-800 text-xs font-semibold px-2.5 py-0.5">
@@ -727,15 +801,24 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
         </section>
       )}
 
-      {/* Honest Data Transparency Notice (Why pharmacies without sightings show statutory ceiling instead of fake prices) */}
-      <section className="rounded-2xl bg-sky-50/80 border border-sky-200/80 p-4 text-xs sm:text-sm text-sky-950 space-y-2">
-        <p className="leading-relaxed">
-          <strong>Важно за цените и наличностите:</strong> В България аптеките нямат публично API с актуални цени и
-          наличности, а държавната система СЕСПА е затворена за граждани. За аптеки без граждански сигнал показваме{' '}
-          <strong>„Непотвърдена наличност“</strong> и <strong>законовия ценови таван (≤ максимум)</strong> — реалната
-          цена в аптеката може да е по-ниска. Когато потребител подаде реална цена, тя се маркира като{' '}
-          <strong className="text-emerald-800">„Потвърдена“</strong> и излиза най-отгоре.
-        </p>
+      {/* Compact Honest Data Transparency Notice */}
+      <section className="rounded-2xl bg-sky-50/80 border border-sky-200/80 px-4 py-3 text-xs sm:text-sm text-sky-950 space-y-2">
+        <details className="group">
+          <summary className="cursor-pointer font-medium list-none flex flex-wrap items-center justify-between gap-2">
+            <span>
+              <strong>За цените и наличностите:</strong> без граждански сигнал показваме законовия таван (≤ макс.), а
+              потвърдените цени са маркирани в зелено.
+            </span>
+            <span className="text-xs font-semibold text-sky-700 underline underline-offset-2 shrink-0">
+              Защо?
+            </span>
+          </summary>
+          <p className="mt-2 pt-2 border-t border-sky-200/60 text-xs leading-relaxed text-sky-900">
+            В България аптеките нямат публично API с актуални цени и наличности, а държавната система СЕСПА е затворена
+            за граждани. Реалната цена в аптеката може да е по-ниска от законовия таван — провери директно във веригите
+            или сподели реална цена от касовия бон.
+          </p>
+        </details>
         {(chosenDrug || drugQuery.trim().length >= 2) && (
           <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
             <span className="font-semibold text-sky-900">
@@ -781,9 +864,9 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
       {/* Main Split: Map + Ranked List | Selected Pharmacy Panel */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-7 space-y-4">
-          <div className="soft-card overflow-hidden relative">
+          <div className="soft-card overflow-hidden relative isolate">
             {pickOnMapMode && (
-              <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[500] rounded-full bg-amber-500 text-white px-4 py-1.5 text-xs font-semibold shadow-md">
+              <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[15] rounded-full bg-amber-500 text-white px-4 py-1.5 text-xs font-semibold shadow-md">
                 Кликни на картата, за да зададеш местоположението си
               </div>
             )}
@@ -1007,36 +1090,57 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={reportedPrice}
-                    onChange={(e) => setReportedPrice(e.target.value)}
-                    placeholder="Цена в € (по желание)"
-                    className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono-num bg-white"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {status !== 'out_of_stock' && (
+                    <div className="flex gap-1.5">
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        value={reportedPrice}
+                        onChange={(e) => setReportedPrice(e.target.value)}
+                        placeholder={`Цена (${reportedCurrency === 'EUR' ? '€' : 'лв.'})`}
+                        className="flex-1 min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono-num bg-white"
+                      />
+                      <select
+                        value={reportedCurrency}
+                        onChange={(e) => setReportedCurrency(e.target.value as 'EUR' | 'BGN')}
+                        aria-label="Валута"
+                        className="rounded-xl border border-slate-300 px-2 py-2 text-xs font-mono-num bg-white"
+                      >
+                        <option value="EUR">€</option>
+                        <option value="BGN">лв.</option>
+                      </select>
+                    </div>
+                  )}
                   <input
                     type="text"
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     placeholder="Бележка (напр. 2 бр.)"
-                    className="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white"
+                    className={`rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white ${
+                      status === 'out_of_stock' ? 'sm:col-span-2' : ''
+                    }`}
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="soft-btn w-full bg-teal-700 hover:bg-teal-800 text-white py-2.5 text-sm font-semibold shadow-xs"
+                  className="soft-btn w-full bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white py-2.5 text-sm font-semibold shadow-xs"
                 >
                   {submitting ? 'Записваме...' : 'Публикувай на картата'}
                 </button>
 
                 {feedback && (
-                  <p className="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
-                    {feedback}
+                  <p
+                    className={`text-xs font-medium rounded-xl p-2.5 border ${
+                      feedback.kind === 'error'
+                        ? 'text-rose-800 bg-rose-50 border-rose-200'
+                        : 'text-emerald-800 bg-emerald-50 border-emerald-200'
+                    }`}
+                  >
+                    {feedback.text}
                   </p>
                 )}
               </form>
@@ -1089,7 +1193,13 @@ export function MapTab({ initialDrug, showBgn, onSightingPosted }: Props) {
                       <strong>{s.drug_name}</strong> · {s.pharmacy_name}
                     </span>
                     <span className="font-mono-num font-medium shrink-0 text-slate-600">
-                      {s.reported_price_eur ? `${fmtShortPrice(s.reported_price_eur)}` : s.status === 'in_stock' ? 'Налично' : 'Няма'}
+                      {s.reported_price_eur
+                        ? `${fmtShortPrice(s.reported_price_eur)}`
+                        : s.status === 'in_stock'
+                        ? 'Налично'
+                        : s.status === 'overcharged'
+                        ? 'Надценка'
+                        : 'Няма'}
                     </span>
                   </div>
                 ))}

@@ -178,8 +178,9 @@ def parse_otc_description(desc):
         form = ', '.join(rest).strip() or 'Лекарствен продукт'
         strength = ''
 
-    # Clean trailing dashes or excess spaces
+    # Clean trailing dashes, excess spaces, and duplicate units like "200 mg mg"
     strength = re.sub(r'\s+', ' ', strength).strip(' -')
+    strength = re.sub(r'\b(mg|mcg|g|ml|iu|ui)\s+\1\b', r'\1', strength, flags=re.I)
     return name, form, strength, pack_qty, pack_text
 
 def load_ncpr_otc_xlsx(path):
@@ -459,61 +460,66 @@ for d in all_active:
     d['exact_generic_count'] = len(exact_groups[ek])
 
     if len(peers) >= 2 and d['price_per_unit'] is not None and d['pack_qty']:
-        cheapest_price_peer = min(peers, key=lambda x: x['price_per_unit'])
-        cheapest_copay_peer = min(peers, key=lambda x: (x['copay_per_unit'] if x['copay_per_unit'] is not None else 999999))
-        equiv_cheapest_price = round(cheapest_price_peer['price_per_unit'] * d['pack_qty'], 2)
-        equiv_cheapest_copay = round(cheapest_copay_peer['copay_per_unit'] * d['pack_qty'], 2)
-        d['cheapest_alt'] = {
-            'id': cheapest_price_peer['id'],
-            'name': cheapest_price_peer['name'],
-            'mah': cheapest_price_peer['mah'],
-            'ceiling_price': cheapest_price_peer['ceiling_price'],
-            'patient_copay': cheapest_price_peer['patient_copay'],
-            'pack_qty': cheapest_price_peer['pack_qty'],
-            'price_per_unit': cheapest_price_peer['price_per_unit'],
-            'savings_retail': round(max(0.0, d['ceiling_price'] - equiv_cheapest_price), 2),
-            'savings_copay': round(max(0.0, d['patient_copay'] - equiv_cheapest_copay), 2),
-            'markup_ratio': round(d['price_per_unit'] / cheapest_price_peer['price_per_unit'], 2) if cheapest_price_peer['price_per_unit'] > 0 else 1.0,
-        }
-        if d['is_retail'] and cheapest_price_peer['is_retail'] and d['id'] != cheapest_price_peer['id']:
-            ratio = d['cheapest_alt']['markup_ratio']
-            retail_save = d['cheapest_alt']['savings_retail']
-            if ratio >= 1.8 and retail_save >= 3.5 and ek not in seen_ripoff_keys:
-                most_exp = max(peers, key=lambda x: x['price_per_unit'])
-                best_ratio = round(most_exp['price_per_unit'] / cheapest_price_peer['price_per_unit'], 2)
-                best_save = round(most_exp['ceiling_price'] - cheapest_price_peer['price_per_unit'] * most_exp['pack_qty'], 2)
-                best_copay_save = round(most_exp['patient_copay'] - cheapest_copay_peer['copay_per_unit'] * most_exp['pack_qty'], 2)
-                # Guard against corrupted extreme outliers (>15x) from different pack units
-                if 1.8 <= best_ratio <= 15.0 and best_save >= 3.5:
-                    seen_ripoff_keys.add(ek)
-                    ripoffs.append({
-                        'inn': most_exp['inn'],
-                        'strength': most_exp['strength'],
-                        'form': most_exp['form'],
-                        'is_otc': most_exp['is_otc'],
-                        'expensive': {
-                            'id': most_exp['id'],
-                            'name': most_exp['name'],
-                            'mah': most_exp['mah'],
-                            'ceiling_price': most_exp['ceiling_price'],
-                            'patient_copay': most_exp['patient_copay'],
-                            'pack_qty': most_exp['pack_qty'],
-                            'price_per_unit': most_exp['price_per_unit'],
-                        },
-                        'cheapest': {
-                            'id': cheapest_price_peer['id'],
-                            'name': cheapest_price_peer['name'],
-                            'mah': cheapest_price_peer['mah'],
-                            'ceiling_price': cheapest_price_peer['ceiling_price'],
-                            'patient_copay': cheapest_price_peer['patient_copay'],
-                            'pack_qty': cheapest_price_peer['pack_qty'],
-                            'price_per_unit': cheapest_price_peer['price_per_unit'],
-                        },
-                        'markup_ratio': best_ratio,
-                        'retail_savings_eur': round(best_save, 2),
-                        'copay_savings_eur': round(max(0.0, best_copay_save), 2),
-                        'alternatives_count': len(peers),
-                    })
+        other_brand_peers = [p for p in peers if p['name'].strip().lower() != d['name'].strip().lower()]
+        alt_pool = other_brand_peers if other_brand_peers else [p for p in peers if p['id'] != d['id']]
+        cheapest_price_peer = min(alt_pool, key=lambda x: x['price_per_unit']) if alt_pool else None
+        cheapest_copay_peer = min(alt_pool, key=lambda x: (x['copay_per_unit'] if x['copay_per_unit'] is not None else 999999)) if alt_pool else None
+        if cheapest_price_peer and cheapest_price_peer['price_per_unit'] < d['price_per_unit']:
+            equiv_cheapest_price = round(cheapest_price_peer['price_per_unit'] * d['pack_qty'], 2)
+            equiv_cheapest_copay = round(cheapest_copay_peer['copay_per_unit'] * d['pack_qty'], 2) if cheapest_copay_peer and cheapest_copay_peer['copay_per_unit'] is not None else d['patient_copay']
+            d['cheapest_alt'] = {
+                'id': cheapest_price_peer['id'],
+                'name': cheapest_price_peer['name'],
+                'mah': cheapest_price_peer['mah'],
+                'ceiling_price': cheapest_price_peer['ceiling_price'],
+                'patient_copay': cheapest_price_peer['patient_copay'],
+                'pack_qty': cheapest_price_peer['pack_qty'],
+                'price_per_unit': cheapest_price_peer['price_per_unit'],
+                'savings_retail': round(max(0.0, d['ceiling_price'] - equiv_cheapest_price), 2),
+                'savings_copay': round(max(0.0, d['patient_copay'] - equiv_cheapest_copay), 2),
+                'markup_ratio': round(d['price_per_unit'] / cheapest_price_peer['price_per_unit'], 2) if cheapest_price_peer['price_per_unit'] > 0 else 1.0,
+            }
+            if d['is_retail'] and cheapest_price_peer['is_retail'] and d['id'] != cheapest_price_peer['id']:
+                ratio = d['cheapest_alt']['markup_ratio']
+                retail_save = d['cheapest_alt']['savings_retail']
+                if ratio >= 1.8 and retail_save >= 3.5 and ek not in seen_ripoff_keys:
+                    most_exp = max(peers, key=lambda x: x['price_per_unit'])
+                    best_ratio = round(most_exp['price_per_unit'] / cheapest_price_peer['price_per_unit'], 2)
+                    best_save = round(most_exp['ceiling_price'] - cheapest_price_peer['price_per_unit'] * most_exp['pack_qty'], 2)
+                    best_copay_save = round(most_exp['patient_copay'] - (cheapest_copay_peer['copay_per_unit'] * most_exp['pack_qty']), 2) if cheapest_copay_peer and cheapest_copay_peer['copay_per_unit'] is not None else 0.0
+                    # Guard against corrupted extreme outliers (>15x) from different pack units
+                    if 1.8 <= best_ratio <= 15.0 and best_save >= 3.5:
+                        seen_ripoff_keys.add(ek)
+                        ripoffs.append({
+                            'inn': most_exp['inn'],
+                            'strength': most_exp['strength'],
+                            'form': most_exp['form'],
+                            'is_otc': most_exp['is_otc'],
+                            'expensive': {
+                                'id': most_exp['id'],
+                                'name': most_exp['name'],
+                                'mah': most_exp['mah'],
+                                'ceiling_price': most_exp['ceiling_price'],
+                                'patient_copay': most_exp['patient_copay'],
+                                'pack_qty': most_exp['pack_qty'],
+                                'price_per_unit': most_exp['price_per_unit'],
+                            },
+                            'cheapest': {
+                                'id': cheapest_price_peer['id'],
+                                'name': cheapest_price_peer['name'],
+                                'mah': cheapest_price_peer['mah'],
+                                'ceiling_price': cheapest_price_peer['ceiling_price'],
+                                'patient_copay': cheapest_price_peer['patient_copay'],
+                                'pack_qty': cheapest_price_peer['pack_qty'],
+                                'price_per_unit': cheapest_price_peer['price_per_unit'],
+                            },
+                            'markup_ratio': best_ratio,
+                            'retail_savings_eur': round(best_save, 2),
+                            'copay_savings_eur': round(max(0.0, best_copay_save), 2),
+                            'alternatives_count': len(peers),
+                        })
+        else:
+            d['cheapest_alt'] = None
     else:
         d['cheapest_alt'] = None
 
@@ -567,6 +573,7 @@ stats = {
     'max_markup_ratio': ripoffs[0]['markup_ratio'] if ripoffs else 0,
     'dec1_changes_total': len(price_changes),
     'dec1_copay_increases': sum(1 for c in price_changes if c['type'] == 'copay_up'),
+    'dec1_copay_decreases': sum(1 for c in price_changes if c['type'] == 'copay_down'),
     'dec1_delisted': sum(1 for c in price_changes if c['type'] == 'delisted'),
     'dec1_added': sum(1 for c in price_changes if c['type'] == 'added'),
     'burgas_pharmacies_count': len(pharmacies),
@@ -583,7 +590,7 @@ stats = {
 
 (OUT / 'drugs.json').write_text(json.dumps(all_active, ensure_ascii=False), encoding='utf-8')
 (OUT / 'shortages.json').write_text(json.dumps(SHORTAGE_RULES, ensure_ascii=False, indent=2), encoding='utf-8')
-(OUT / 'ripoffs.json').write_text(json.dumps(ripoffs[:50], ensure_ascii=False, indent=2), encoding='utf-8')
+(OUT / 'ripoffs.json').write_text(json.dumps(ripoffs, ensure_ascii=False, indent=2), encoding='utf-8')
 (OUT / 'price_changes.json').write_text(json.dumps(price_changes, ensure_ascii=False, indent=2), encoding='utf-8')
 (OUT / 'pharmacies.json').write_text(json.dumps(pharmacies, ensure_ascii=False, indent=2), encoding='utf-8')
 (OUT / 'stats.json').write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding='utf-8')

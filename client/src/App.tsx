@@ -37,9 +37,22 @@ export default function App() {
   const [checkerMode, setCheckerMode] = useState<'overcharge' | 'shortage' | 'delisting'>('overcharge');
   const [mapDrug, setMapDrug] = useState<Drug | null>(null);
 
-  // Accessibility & Currency toggles
-  const [elderMode, setElderMode] = useState(false);
-  const [showBgn, setShowBgn] = useState(true);
+  // Accessibility & Currency toggles (persisted in localStorage)
+  const [elderMode, setElderMode] = useState(() => {
+    try {
+      return localStorage.getItem('kml_elder') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [showBgn, setShowBgn] = useState(() => {
+    try {
+      const saved = localStorage.getItem('kml_bgn');
+      return saved === null ? true : saved === '1';
+    } catch {
+      return true;
+    }
+  });
 
   function loadStats() {
     api.getStats().then(setStats).catch(() => {});
@@ -51,7 +64,16 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('elder-mode', elderMode);
+    try {
+      localStorage.setItem('kml_elder', elderMode ? '1' : '0');
+    } catch {}
   }, [elderMode]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('kml_bgn', showBgn ? '1' : '0');
+    } catch {}
+  }, [showBgn]);
 
   useEffect(() => {
     const onPop = () => setShowPresentation(isPresentationPath());
@@ -112,12 +134,13 @@ export default function App() {
             <button
               onClick={openPresentation}
               title="Отвори интерактивната презентация на проекта"
-              className="soft-btn px-3 py-1.5 text-xs font-semibold border bg-slate-900 text-white border-slate-900 hover:bg-slate-800 flex items-center gap-1.5"
+              className="soft-btn px-3 py-1.5 text-xs font-medium border bg-white text-slate-700 border-slate-200 hover:border-teal-400 hover:bg-teal-50 hover:text-teal-900 flex items-center gap-1.5"
             >
-              <Presentation className="w-3.5 h-3.5 text-teal-300" /> Презентация
+              <Presentation className="w-3.5 h-3.5 text-teal-600" /> Презентация
             </button>
             <button
               onClick={() => setShowBgn((v) => !v)}
+              aria-pressed={showBgn}
               title="Покажи и еквивалент в лева (1 € = 1.95583 лв.)"
               className={`soft-btn px-3 py-1.5 text-xs font-medium border flex items-center gap-1.5 ${
                 showBgn
@@ -129,6 +152,7 @@ export default function App() {
             </button>
             <button
               onClick={() => setElderMode((v) => !v)}
+              aria-pressed={elderMode}
               title="Увеличи шрифта за по-лесно четене"
               className={`soft-btn px-3 py-1.5 text-xs font-medium border flex items-center gap-1.5 ${
                 elderMode
@@ -151,6 +175,7 @@ export default function App() {
                 <button
                   key={item.id}
                   onClick={() => setTab(item.id)}
+                  aria-current={active ? 'page' : undefined}
                   className={`soft-btn shrink-0 px-3.5 py-2 text-xs sm:text-sm font-semibold flex items-center gap-2 ${
                     active
                       ? 'bg-teal-700 text-white shadow-sm'
@@ -161,7 +186,7 @@ export default function App() {
                   <span>{item.label}</span>
                   {item.badge !== undefined && (
                     <span
-                      className={`font-mono-num text-[11px] px-1.5 py-0.5 rounded-full ${
+                      className={`font-mono-num text-xs px-1.5 py-0.5 rounded-full ${
                         active ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-700'
                       }`}
                     >
@@ -216,7 +241,7 @@ export default function App() {
       </main>
 
       {/* Calm, Transparent Footer */}
-      <footer className="bg-white border-t border-slate-200 mt-14">
+      <footer className="bg-white border-t border-slate-200 mt-14 pb-20 sm:pb-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 md:grid-cols-2 gap-8 text-xs text-slate-600">
           <div className="space-y-2.5">
             <p className="font-display font-bold text-sm text-slate-900">
@@ -273,11 +298,15 @@ export default function App() {
       />
       {/* Grounded Local Smart Assistant */}
       <AssistantPanel
+        showBgn={showBgn}
+        totalDrugs={stats?.total_active_drugs}
         onSelectDrug={(id) => setSelectedDrugId(id)}
-        onQuickAction={(targetTab, drug) => {
+        onQuickAction={(targetTab, drug, mode) => {
           if (drug && targetTab === 'checker') {
             setCheckerDrug(drug);
-            setCheckerMode(drug.shortage ? 'shortage' : 'overcharge');
+            setCheckerMode(mode ?? (drug.shortage ? 'shortage' : 'overcharge'));
+          } else if (targetTab === 'checker' && mode) {
+            setCheckerMode(mode);
           }
           if (drug && targetTab === 'map') {
             setMapDrug(drug);

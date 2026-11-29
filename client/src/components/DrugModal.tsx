@@ -28,8 +28,14 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
   const [err, setErr] = useState('');
 
   useEffect(() => {
-    if (!drugId) return;
+    if (!drugId) {
+      setData(null);
+      setErr('');
+      setLoading(false);
+      return;
+    }
     let active = true;
+    setData(null);
     setLoading(true);
     setErr('');
     api
@@ -38,7 +44,7 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
         if (active) setData(res);
       })
       .catch((e) => {
-        if (active) setErr(e.message);
+        if (active) setErr(e.message || 'Грешка при зареждане.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -48,17 +54,32 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
     };
   }, [drugId]);
 
+  useEffect(() => {
+    if (!drugId) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [drugId, onClose]);
+
   if (!drugId) return null;
 
-  const d = data?.drug;
-  const cheapest = data?.exact_alternatives?.[0];
-  const variants = data?.same_brand_variants || [];
+  const d = data?.drug && data.drug.id === drugId ? data.drug : null;
+  const cheapest = d ? data?.exact_alternatives?.[0] : undefined;
+  const variants = d ? data?.same_brand_variants || [] : [];
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="drug-modal-title"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -67,11 +88,13 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
         <div className="sticky top-0 z-10 flex items-center justify-between gap-4 bg-white/95 backdrop-blur-md px-6 py-4 border-b border-slate-200">
           <div className="min-w-0">
             <p className="text-xs font-medium text-teal-700">
-              {d?.is_otc
-                ? 'Без рецепта (ОТС) · Официален регистър на НСЦРЛП (02.11.2026)'
-                : 'По рецепта · Официален списък на НЗОК (16.11.2026)'}
+              {d
+                ? d.is_otc
+                  ? 'Без рецепта · Държавен ценови регистър (НСЦРЛП, 02.11.2026)'
+                  : 'По рецепта · Официален списък на НЗОК (16.11.2026)'
+                : 'Официален регистър'}
             </p>
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 truncate">
+            <h2 id="drug-modal-title" className="font-display text-xl sm:text-2xl font-bold text-slate-900 truncate">
               {d ? `${d.name}${d.strength ? ` (${d.strength})` : ''}` : 'Зареждане...'}
             </h2>
           </div>
@@ -92,7 +115,7 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
             </div>
           )}
 
-          {!loading && d && data && (
+          {!loading && !err && d && data && (
             <>
               {/* Unified Dosage / Pack Switcher */}
               {variants.length > 1 && (
@@ -153,7 +176,11 @@ export function DrugModal({ drugId, showBgn, onClose, onSelectDrug, onOpenChecke
                         Доплащането на пациента се променя от{' '}
                         <span className="font-mono-num font-semibold">{fmtPrice(d.dec1_change.old_copay, showBgn)}</span>{' '}
                         на{' '}
-                        <span className="font-mono-num font-bold text-rose-700">
+                        <span
+                          className={`font-mono-num font-bold ${
+                            d.dec1_change.type === 'copay_down' ? 'text-emerald-700' : 'text-rose-700'
+                          }`}
+                        >
                           {fmtPrice(d.dec1_change.new_copay, showBgn)}
                         </span>
                         .

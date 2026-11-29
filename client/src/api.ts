@@ -16,7 +16,16 @@ import type {
 export const BGN_RATE = 1.95583;
 
 const MANUFACTURER_WORDS =
-  /\b(sopharma|accord|teva|stada|actavis|sandoz|krka|zentiva|alkaloid|mylan|viatris|tchaikapharma|adipharm|balkanpharma|genericon|polpharma|medochemie|unipharm|nobel|lek|aurobindo|ecopharm|danhson|inbiotech|chemax|antibiotic|berlin-?chemie|hexal|ratiopharm|sanofi|pfizer|bayer|novartis|roche|merck|servier|astrazeneca|abbott|glaxo|gsk|msd|lilly|boehringer|takeda|chiesi|menarini|ferrer|gedeon|richter|pharma)\b/gi;
+  /(?:^|[\s\-–—/])(sopharma|софарма|accord|акорд|teva|тева|stada|стада|actavis|актавис|sandoz|сандоз|krka|крка|zentiva|зентива|alkaloid|алкалоид|mylan|майлан|viatris|tchaikapharma|чайкафарма|adipharm|адифарм|balkanpharma|балканфарма|genericon|polpharma|полфарма|medochemie|unipharm|nobel|lek|aurobindo|ecopharm|екофарм|danhson|дансон|inbiotech|chemax|antibiotic|berlin-?chemie|hexal|ratiopharm|sanofi|pfizer|bayer|novartis|roche|merck|servier|astrazeneca|abbott|glaxo|gsk|msd|lilly|boehringer|takeda|chiesi|menarini|ferrer|gedeon|richter|pharma)(?=$|[\s\-–—/])/giu;
+
+function normalizeUnits(str: string): string {
+  return String(str || '')
+    .replace(/mсg/gi, 'mcg')
+    .replace(/мкг/gi, 'mcg')
+    .replace(/мг/gi, 'mg')
+    .replace(/мл/gi, 'ml')
+    .replace(/г(?=\b|[\s/]|$)/gi, 'g');
+}
 
 export function fmtPrice(eur: number | null | undefined, showBgn = true): string {
   if (eur === null || eur === undefined || Number.isNaN(eur)) return '—';
@@ -30,19 +39,29 @@ export function fmtShortPrice(eur: number | null | undefined): string {
   return `${eur.toFixed(2)} €`;
 }
 
-/** Strips manufacturer suffixes like "Sopharma", "Accord", "Teva" and adds clean numeric strength (e.g. "Paracetamol 500 mg"). */
+/** Strips manufacturer suffixes like "Sopharma", "Accord", "Teva", handles combo doses & Cyrillic units cleanly. */
 export function cleanPharmacyQuery(drugName: string, strength = '', inn = ''): string {
-  const raw = drugName.trim();
-  let cleaned = raw.replace(MANUFACTURER_WORDS, ' ').replace(/\s+/g, ' ').trim();
+  const raw = String(drugName || '').replace(/[®™]/g, '').trim();
+  let cleaned = raw
+    .replace(MANUFACTURER_WORDS, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/^[\s\-–—/]+|[\s\-–—/]+$/g, '')
+    .trim();
   if (cleaned.length < 3 && inn) {
-    cleaned = inn.split(/[+/,]/)[0].trim();
+    cleaned = String(inn).split(/[+/,]/)[0].trim();
   }
   if (!cleaned) cleaned = raw;
 
-  const doseMatch = strength.match(/\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|ml|iu|ui|%)/i);
+  const normStrength = normalizeUnits(strength);
+  const doseMatch = normStrength.match(
+    /\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|ml|iu|ui|%)(?:\s*\/\s*\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|ml|iu|ui|%))?/i
+  );
   if (doseMatch) {
     const cleanDose = doseMatch[0].replace(/\s+/g, ' ').trim();
-    if (!cleaned.toLowerCase().includes(cleanDose.toLowerCase())) {
+    const primaryNum = cleanDose.match(/^\d+(?:[.,]\d+)?/)?.[0];
+    const alreadyHasNum =
+      primaryNum && new RegExp(`(?:^|\\D)${primaryNum.replace('.', '\\.')}(?:\\D|$)`).test(cleaned);
+    if (!alreadyHasNum && !cleaned.toLowerCase().includes(cleanDose.toLowerCase())) {
       cleaned = `${cleaned} ${cleanDose}`;
     }
   }
@@ -63,6 +82,10 @@ export function pharmacySearchLinks(drugName: string, strength = '', inn = ''): 
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
+  const ct = res.headers.get('content-type') || '';
+  if (!ct.includes('application/json')) {
+    throw new Error(res.ok ? 'Неочакван отговор от сървъра.' : `Сървърна грешка (${res.status}).`);
+  }
   const data = await res.json();
   if (!res.ok) {
     throw new Error(data.error || `Грешка ${res.status}`);
@@ -142,6 +165,7 @@ export const api = {
     pharmacyCity?: string;
     paidPrice?: string;
     currency?: 'EUR' | 'BGN';
+    withNhif?: boolean;
     incidentDate?: string;
     citizenName?: string;
     citizenContact?: string;

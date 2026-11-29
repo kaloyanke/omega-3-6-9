@@ -189,7 +189,7 @@ const CSS = [
   "@keyframes hrh-rise{from{transform:translateY(60%);filter:blur(12px);opacity:0}60%{opacity:1}to{transform:none;filter:blur(0);opacity:1}}",
   "@keyframes hrh-port{from{clip-path:inset(0 0 100% 0);filter:blur(8px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}",
   "@keyframes hrh-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}",
-  "@media (max-width:719px){.hrh-links{display:none}.hrh-floater{display:none}}",
+  "@media (max-width:1120px){.hrh-links{display:none}.hrh-floater{display:none}}",
   "@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}}",
 ].join("\n")
 
@@ -246,6 +246,9 @@ export default function HelixRibbonHero({
   const badge1Ref = React.useRef<HTMLDivElement | null>(null)
   const badge2Ref = React.useRef<HTMLDivElement | null>(null)
   const badge3Ref = React.useRef<HTMLDivElement | null>(null)
+  const onCardClickRef = React.useRef(onCardClick)
+  onCardClickRef.current = onCardClick
+  const hasCardClick = Boolean(onCardClick)
 
   const ribbon = projects.slice(0, 12).reverse()
   const tiles = projects.slice(0, 6)
@@ -537,7 +540,7 @@ export default function HelixRibbonHero({
         const el = cards[i]
         const slot = L.slot[i]
         const t = calm ? seg(p, PHASE.calmIn[0], PHASE.calmIn[1]) : gridCard(p, i)
-        el.dataset.interactive = t > 0.88 && onCardClick ? "true" : "false"
+        el.dataset.interactive = t > 0.88 && hasCardClick ? "true" : "false"
         if (t <= 0) {
           el.style.opacity = "0"
           continue
@@ -660,7 +663,7 @@ export default function HelixRibbonHero({
       window.removeEventListener("keydown", onUser)
       window.removeEventListener("scroll", onScroll)
     }
-  }, [ready, reduced, autoPlay, greeting, name, ribbon.length, tiles.length, onCardClick])
+  }, [ready, reduced, autoPlay, greeting, name, ribbon.length, tiles.length, hasCardClick])
 
   const letters = (text: string, delay0: number) =>
     Array.from(text).map((c, i) => (
@@ -772,9 +775,15 @@ export default function HelixRibbonHero({
             <div
               key={i}
               className="hrh-card"
-              onClick={() => onCardClick?.(pr, i)}
-              role={onCardClick ? "button" : undefined}
-              tabIndex={onCardClick ? 0 : undefined}
+              onClick={() => onCardClickRef.current?.(pr, i)}
+              onKeyDown={(e) => {
+                if ((e.key === "Enter" || e.key === " ") && onCardClickRef.current) {
+                  e.preventDefault()
+                  onCardClickRef.current(pr, i)
+                }
+              }}
+              role={hasCardClick ? "button" : undefined}
+              tabIndex={hasCardClick ? 0 : undefined}
             >
               <div className="hrh-card-img">
                 <img

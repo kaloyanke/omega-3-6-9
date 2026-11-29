@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Sparkles,
   X,
@@ -9,12 +9,14 @@ import {
   Loader2,
   MessageSquareText,
 } from 'lucide-react';
-import { api, fmtShortPrice } from '../api';
+import { api, fmtPrice, fmtShortPrice } from '../api';
 import type { ActiveTab, AssistantResponse, Drug } from '../types';
 
 interface Props {
+  showBgn?: boolean;
+  totalDrugs?: number;
   onSelectDrug: (id: string) => void;
-  onQuickAction: (tab: ActiveTab, drug?: Drug) => void;
+  onQuickAction: (tab: ActiveTab, drug?: Drug, mode?: 'overcharge' | 'shortage' | 'delisting') => void;
 }
 
 interface ChatTurn {
@@ -34,11 +36,22 @@ const STARTER_QUESTIONS = [
   'Платих 12 евро за Nurofen — законно ли е?',
 ];
 
-export function AssistantPanel({ onSelectDrug, onQuickAction }: Props) {
+export function AssistantPanel({ showBgn = true, totalDrugs, onSelectDrug, onQuickAction }: Props) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setTimeout(() => inputRef.current?.focus(), 50);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
 
   async function ask(questionText: string) {
     const q = questionText.trim();
@@ -70,12 +83,12 @@ export function AssistantPanel({ onSelectDrug, onQuickAction }: Props) {
 
   return (
     <>
-      {/* Floating Launch Button */}
+      {/* Floating Launch Button (hidden on print) */}
       {!open && (
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="fixed bottom-5 right-5 z-40 rounded-full bg-teal-700 hover:bg-teal-800 text-white shadow-xl shadow-teal-900/25 px-5 py-3.5 text-sm font-bold flex items-center gap-2.5 cursor-pointer transition-transform hover:-translate-y-0.5 border border-teal-500/40"
+          className="no-print fixed bottom-5 right-5 z-40 rounded-full bg-teal-700 hover:bg-teal-800 text-white shadow-xl shadow-teal-900/25 px-5 py-3.5 text-sm font-bold flex items-center gap-2.5 cursor-pointer transition-transform hover:-translate-y-0.5 border border-teal-500/40"
         >
           <Sparkles className="w-4 h-4 text-teal-200" />
           <span>Попитай асистента</span>
@@ -84,7 +97,11 @@ export function AssistantPanel({ onSelectDrug, onQuickAction }: Props) {
 
       {/* Grounded Assistant Drawer */}
       {open && (
-        <div className="fixed bottom-4 right-4 left-4 sm:left-auto z-50 sm:w-[440px] max-h-[82vh] flex flex-col rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
+        <div
+          role="dialog"
+          aria-label="Умен асистент за лекарства"
+          className="no-print fixed bottom-4 right-4 left-4 sm:left-auto z-50 sm:w-[440px] max-h-[82vh] flex flex-col rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden"
+        >
           {/* Header */}
           <div className="bg-teal-800 text-white px-5 py-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -95,8 +112,8 @@ export function AssistantPanel({ onSelectDrug, onQuickAction }: Props) {
                 <h2 className="font-display font-bold text-sm leading-tight">
                   Умен асистент за лекарства
                 </h2>
-                <p className="text-[11px] text-teal-200 truncate">
-                  100% официални регистри (4 177 лекарства) · Без халюцинации
+                <p className="text-xs text-teal-100 truncate">
+                  Официални регистри ({totalDrugs ? totalDrugs.toLocaleString('bg-BG') : '4 177'} лекарства)
                 </p>
               </div>
             </div>
@@ -200,15 +217,17 @@ export function AssistantPanel({ onSelectDrug, onQuickAction }: Props) {
                                     {d.name}{' '}
                                     <span className="font-normal text-slate-500">({d.strength})</span>
                                   </div>
-                                  <div className="text-[11px] text-slate-400 truncate">
+                                  <div className="text-xs text-slate-600 truncate">
                                     {d.inn} · {d.is_otc ? 'Без рецепта' : `НЗОК ${d.reimb_pct}%`}
                                   </div>
                                 </div>
                                 <div className="font-mono-num text-right shrink-0">
                                   <div className="text-xs font-bold text-teal-800">
-                                    {fmtShortPrice(d.is_otc ? d.ceiling_price : d.patient_copay)}
+                                    {showBgn
+                                      ? fmtPrice(d.is_otc ? d.ceiling_price : d.patient_copay, true)
+                                      : fmtShortPrice(d.is_otc ? d.ceiling_price : d.patient_copay)}
                                   </div>
-                                  <div className="text-[10px] text-slate-400">
+                                  <div className="text-xs text-slate-500">
                                     {d.is_otc ? 'таван' : 'доплащ.'}
                                   </div>
                                 </div>
@@ -217,10 +236,10 @@ export function AssistantPanel({ onSelectDrug, onQuickAction }: Props) {
                           </div>
                         )}
 
-                        {/* Clean 6-Chain Pharmacy Links */}
+                        {/* Clean 5-Chain Pharmacy Links */}
                         {turn.response.pharmacy_links.length > 0 && (
                           <div className="pt-2 border-t border-slate-100 space-y-1.5">
-                            <p className="text-[11px] font-semibold text-slate-500">
+                            <p className="text-xs font-semibold text-slate-600">
                               Провери жива цена / наличност
                               {turn.response.clean_query ? ` за „${turn.response.clean_query}“` : ''}:
                             </p>
@@ -231,9 +250,9 @@ export function AssistantPanel({ onSelectDrug, onQuickAction }: Props) {
                                   href={link.url}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="rounded-lg bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 border border-slate-200 px-2 py-1 text-[11px] font-medium inline-flex items-center gap-1 transition"
+                                  className="rounded-lg bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 border border-slate-200 px-2.5 py-1 text-xs font-medium inline-flex items-center gap-1 transition"
                                 >
-                                  {link.label} <ExternalLink className="w-2.5 h-2.5" />
+                                  {link.label} <ExternalLink className="w-3 h-3" />
                                 </a>
                               ))}
                             </div>
@@ -246,7 +265,11 @@ export function AssistantPanel({ onSelectDrug, onQuickAction }: Props) {
                             type="button"
                             onClick={() => {
                               setOpen(false);
-                              onQuickAction(turn.response!.quick_action!.tab, turn.response!.quick_action!.drug);
+                              onQuickAction(
+                                turn.response!.quick_action!.tab,
+                                turn.response!.quick_action!.drug,
+                                turn.response!.quick_action!.mode
+                              );
                             }}
                             className="w-full rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 px-3 py-2 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition"
                           >
@@ -270,6 +293,7 @@ export function AssistantPanel({ onSelectDrug, onQuickAction }: Props) {
             className="p-3 bg-white border-t border-slate-200 flex items-center gap-2"
           >
             <input
+              ref={inputRef}
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
